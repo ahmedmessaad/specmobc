@@ -82,8 +82,9 @@ const firstFit = (candidates: string[], budget: number): string =>
 const copyFor = (data: CategoryDetail): CategoryCopy =>
   COPY[data.slug] ?? { lead: data.title, topic: '', basis: 'our scoring' }
 
+/** Only a short figure, such as "159 g", fits inside a sentence. */
 const labelled = (p: CategoryPhone): string =>
-  p.metric ? `${p.display_name} (${p.metric})` : p.display_name
+  p.metric && p.metric.length <= 12 ? `${p.display_name} (${p.metric})` : p.display_name
 
 export function categoryHeading(data: CategoryDetail, year: number): string {
   const n = topN(data)
@@ -95,13 +96,9 @@ export function categoryLede(data: CategoryDetail): string {
   if (!top.length) return ''
   const { topic, basis, qualifier } = copyFor(data)
   const [first, second, third] = top
-  const head = topic
-    ? `${labelled(first)} is the ${topic} right now`
-    : `${labelled(first)} is #1 in our ${data.title} ranking`
-  const tail = third
-    ? `, followed by ${labelled(second)} and ${labelled(third)}`
-    : second ? `, followed by ${labelled(second)}` : ''
-  return `${head}${tail}. The top ${topN(data)} are ranked on ${basis}.${qualifier ? ` ${qualifier}` : ''}`
+  const head = topic ? `The ${topic} right now is the ${labelled(first)}.` : `Number 1 is the ${labelled(first)}.`
+  const next = third ? ` Next come the ${labelled(second)} and the ${labelled(third)}.` : second ? ` Next comes the ${labelled(second)}.` : ''
+  return `${head}${next} We rank this list on ${basis}.${qualifier ? ` ${qualifier}` : ''}`
 }
 
 export function categoryDescription(data: CategoryDetail, year: number): string {

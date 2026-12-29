@@ -1,52 +1,15 @@
 // lib/og/shared.tsx
-// Shared pieces for the dynamic Open Graph cards (phone page + compare page).
-// Everything here is Satori-safe: flex-only layout, inline styles, no CSS vars.
-// Look = the live site: warm paper background, bold Bricolage headings,
-// Instrument Sans labels, black + outlined pills, white rounded image cards.
-// The ONLY Instrument Serif Italic text is the "Specmob." wordmark.
+// Shared pieces for the share cards. Satori-safe: flex only, inline styles, no CSS variables.
 import { SITE_URL } from '@/lib/config'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export const OG_SIZE = { width: 1200, height: 630 } as const
 
-export const COLORS = {
-  bg: '#F5F5F2',
-  surface: '#FFFFFF',
-  ink: '#121212',
-  inkSoft: '#4F4F55',
-  inkMuted: '#6F6F76',
-  line: '#E3E3DD',
-  red: '#E13847',
-}
+export const COLORS = { bg: '#FFFFFF', ink: '#121212', soft: '#565C66', red: '#E13847' }
 
-export const TIER_COLORS: Record<string, string> = {
-  ultra_flagship: '#A97A2F',
-  flagship: '#3457C7',
-  upper_mid_range: '#1F7A56',
-  mid_range: '#6D6A61',
-  budget: '#948F82',
-}
-
-export const TIER_LABELS: Record<string, string> = {
-  ultra_flagship: 'Ultra flagship',
-  flagship: 'Flagship',
-  upper_mid_range: 'Upper mid-range',
-  mid_range: 'Mid-range',
-  budget: 'Budget',
-}
-
-export const DISPLAY = 'Bricolage Grotesque' // headings + figures (bold)
-export const TEXT = 'Instrument Sans' // small labels (bold)
+export const TEXT = 'Instrument Sans'
 export const WORDMARK_FONT = 'Instrument Serif' // wordmark only
-
-/** Average glyph width (em) of Bricolage Bold, for fitting single lines. */
-export const DISPLAY_CHAR = 0.5
-
-export function toPositive(v: number | string | null | undefined): number | null {
-  const n = v == null ? NaN : Number(v)
-  return Number.isFinite(n) && n > 0 ? n : null
-}
 
 /* ------------------------------------------------------------------ *
  * Fonts (files live in lib/og/fonts)
@@ -55,14 +18,12 @@ export function toPositive(v: number | string | null | undefined): number | null
 export async function loadOgFonts() {
   // Read from disk. These cards are rendered at build time, when the repo is checked out,
   // and fetching the font by URL fails in that render.
-  const [bricolage, instrumentSans, instrumentSerif] = await Promise.all([
-    readOgFont('BricolageGrotesque-Bold.ttf'),
+  const [instrumentSans, instrumentSerif] = await Promise.all([
     readOgFont('InstrumentSans-Bold.ttf'),
     readOgFont('InstrumentSerif-Italic.ttf'),
   ])
 
   return [
-    { name: DISPLAY, data: bricolage, style: 'normal' as const, weight: 700 as const },
     { name: TEXT, data: instrumentSans, style: 'normal' as const, weight: 700 as const },
     { name: WORDMARK_FONT, data: instrumentSerif, style: 'italic' as const, weight: 400 as const },
   ]
@@ -107,100 +68,6 @@ export function Wordmark({ size = 52 }: { size?: number }) {
   )
 }
 
-/** Top bar like the site nav: wordmark on paper with a black rule under it. */
-export function TopBar({ height = 88 }: { height?: number }) {
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        width: OG_SIZE.width,
-        height,
-        display: 'flex',
-        alignItems: 'center',
-        paddingLeft: 56,
-        borderBottom: `3px solid ${COLORS.ink}`,
-      }}
-    >
-      <Wordmark size={54} />
-    </div>
-  )
-}
-
-/** Black filled pill (the site's "Buy now" / "Pick a phone" look). */
-export function BlackPill({
-  children,
-  size = 30,
-  padX = 26,
-  padY = 10,
-}: {
-  children: React.ReactNode
-  size?: number
-  padX?: number
-  padY?: number
-}) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        padding: `${padY}px ${padX}px`,
-        borderRadius: 999,
-        background: COLORS.ink,
-        color: '#FFFFFF',
-        fontFamily: DISPLAY,
-        fontWeight: 700,
-        fontSize: size,
-        lineHeight: 1,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {children}
-    </div>
-  )
-}
-
-/** Outlined pill (the site's "View specs" look). */
-export function OutlinePill({
-  children,
-  size = 30,
-  padX = 26,
-  padY = 10,
-}: {
-  children: React.ReactNode
-  size?: number
-  padX?: number
-  padY?: number
-}) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        padding: `${padY}px ${padX}px`,
-        borderRadius: 999,
-        border: `3px solid ${COLORS.ink}`,
-        color: COLORS.ink,
-        fontFamily: DISPLAY,
-        fontWeight: 700,
-        fontSize: size,
-        lineHeight: 1,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {children}
-    </div>
-  )
-}
-
-export function stripBrand(name: string, brand: string): string {
-  const n = (name || '').trim()
-  const b = (brand || '').trim()
-  if (b && n.toLowerCase().startsWith(b.toLowerCase() + ' ')) return n.slice(b.length).trim()
-  return n
-}
-
 /* ------------------------------------------------------------------ *
  * Image helpers
  * ------------------------------------------------------------------ */
@@ -212,7 +79,7 @@ const IMAGE_FETCH_TIMEOUT_MS = 8_000
 // Read from disk, not from the live site. A build that fetches its own site fails whenever the
 // site is down, and a failed fallback fails the whole build.
 export async function homepageOgFallback() {
-  const bytes = await readFile(join(process.cwd(), 'public/og-image.png'))
+  const bytes = await readFile(join(process.cwd(), 'public/social-card.png'))
   return new Response(new Uint8Array(bytes), { headers: { 'content-type': 'image/png' } })
 }
 

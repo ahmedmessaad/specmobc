@@ -8,7 +8,6 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.specmo
 export const SITE_NAME = 'Specmob'
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'contact@specmob.com'
 
-export { valueScoreColor } from './valueScore'
 export { MAX_COMPARE, PAIR_SEPARATOR } from './routing'
 
 export const PAGE_SIZE = 24
@@ -22,7 +21,6 @@ export const ROUTES = {
   methodology: '/methodology',
   compare: '/compare',
   pick: '/phone-finder',
-  tradein: '/tradein-estimate',
   about: '/about',
   contact: '/contact',
   fund: '/fund',
@@ -34,7 +32,6 @@ export const ROUTES = {
   category: (slug: string) => `/best/${slug}`,
   comparePair: (...fullSlugs: string[]) =>
     `/compare/${Array.from(new Set(fullSlugs)).sort().join(PAIR_SEPARATOR)}`,
-  tradeinFor: (phoneId: number | string) => `/tradein-estimate?phone=${phoneId}`,
 } as const
 
 export function formatPrice(price: number | null | undefined): string {

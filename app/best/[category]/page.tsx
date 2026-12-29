@@ -1,14 +1,19 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
-import CategoryAnswers from '@/app/components/category/CategoryAnswers'
-import CategoryPageClient, { type BuyOffer } from '@/app/components/category/CategoryPageClient'
+import BestList from '@/app/components/best/BestList'
 import GuideLinks from '@/app/components/GuideLinks'
 import JsonLd from '@/app/components/JsonLd'
+import Crumbs from '@/app/components/shared/Crumbs'
+import { QuestionList } from '@/app/components/shared/Fold'
+import Page from '@/app/components/shared/Page'
+import PairCards from '@/app/components/shared/PairCards'
 import { api, getCategory, optional } from '@/lib/api'
 import { ROUTES } from '@/lib/config'
+import { formatUsd } from '@/lib/price'
 import { buildMetadata, noindexMetadata, ogImageUrl } from '@/lib/seo'
 import { categoryParams } from '@/lib/static-params'
-import { LIST_SIZE, categoryDescription, categoryHeading, categoryLede } from '@/lib/categoryCopy'
+import { LIST_SIZE, categoryAnswer, categoryDescription, categoryHeading, categoryLede, categoryQuestion } from '@/lib/categoryCopy'
 import { buildBreadcrumbList, buildItemList, phoneEntries } from '@/lib/structuredData'
 
 export const generateStaticParams = categoryParams
@@ -52,11 +57,21 @@ export default async function CategoryPage({ params }: PageProps) {
   if (data.alias_of) permanentRedirect(data.path)
 
   const year = currentYear()
-  const buy: Record<number, BuyOffer | undefined> = data.buy ?? {}
   const name = categoryHeading(data, year)
+  const updated = updatedLabel(data.updated_at)
+  const { phones } = data
+  const others = (list?.categories ?? []).filter(c => c.slug !== data.slug)
+  const priced = phones.filter(p => p.price_usd != null).sort((a, b) => (a.price_usd as number) - (b.price_usd as number))
+  const question = categoryQuestion(data, year)
+  const answer = categoryAnswer(data, year)
+  const questions = [
+    question && answer && { q: question, a: answer },
+    priced.length > 1 && { q: 'Which phone on this list costs the least?', a: `The ${priced[0].display_name}, at about ${formatUsd(priced[0].price_usd)}. Prices change, so check the store before you order.` },
+    phones.length > 0 && { q: 'Can a maker pay to be on this list?', a: 'No. Nobody can pay for a place or a higher position. We may earn a commission when you buy through a store link, and it never changes the order.' },
+  ].filter((x): x is { q: string; a: string } => !!x)
 
   return (
-    <>
+    <Page>
       <JsonLd
         data={buildBreadcrumbList([
           { name: 'Home', path: ROUTES.home },
@@ -64,20 +79,30 @@ export default async function CategoryPage({ params }: PageProps) {
           { name, path: data.path },
         ])}
       />
-      <JsonLd
-        data={data.phones.length ? buildItemList(name, phoneEntries(data.phones), categoryDescription(data, year)) : null}
-      />
-      <CategoryPageClient
-        data={data}
-        categories={list?.categories ?? []}
-        year={year}
-        updatedLabel={updatedLabel(data.updated_at)}
-        lede={categoryLede(data)}
-        tradeOff={data.top_weakness ?? null}
-        buy={buy}
-        answers={<CategoryAnswers data={data} year={year} />}
-        guides={<GuideLinks category={data.slug} />}
-      />
-    </>
+      <JsonLd data={phones.length ? buildItemList(name, phoneEntries(phones), categoryDescription(data, year)) : null} />
+      <div className="v3-wrap">
+        <Crumbs items={[{ name: 'Best phones', path: ROUTES.best }, { name: data.title }]} />
+        <header className="v3-head">
+          <h1 className="v3-h1">{name}</h1>
+          <p className="v3-lead">{categoryLede(data) || 'We are still checking which phones on this list you can buy. Try another list, or set your budget in Phone Finder.'}</p>
+          {updated && <p className="v3-small">Updated {updated}</p>}
+        </header>
+        {phones.length > 0
+          ? <BestList slug={data.slug} path={data.path} phones={phones} buy={data.buy ?? {}} />
+          : <Link href={ROUTES.pick} className="v3-btn">Open Phone Finder</Link>}
+      </div>
+      {phones.length > 1 && <PairCards title="Compare the top phones" pairs={[phones.slice(0, 2), ...(phones.length > 2 ? [[phones[0], phones[2]], phones.slice(0, 3)] : [])]} />}
+      <QuestionList title="Good to know before you buy" items={questions} />
+      <section className="v3-sec">
+        <div className="v3-wrap">
+          <h2 className="v3-h2">Other top 10 lists</h2>
+          <ul className="hm-needs">
+            {others.map(c => <li key={c.slug}><Link href={c.path} prefetch={false}>{c.title}</Link></li>)}
+            <li><Link href={ROUTES.pick} prefetch={false}>Phone Finder</Link></li>
+          </ul>
+        </div>
+      </section>
+      <GuideLinks category={data.slug} />
+    </Page>
   )
 }

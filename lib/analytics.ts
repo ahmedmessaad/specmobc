@@ -60,14 +60,6 @@ export const analytics = {
     })
   },
 
-  tradeinStart(p: TrackedPhone) {
-    send('tradein_start', { phone_id: p.id, phone_name: phoneLabel(p) })
-  },
-
-  tradeinComplete(params: { phone_id: number; estimated_low: number; estimated_high: number }) {
-    send('tradein_complete', params)
-  },
-
   affiliateClick(params: { phone_id: number; phone_name: string; retailer?: string; price?: number; location: string }) {
     send('affiliate_click', { ...params, phone_name: clip(tidyName(params.phone_name)) })
   },

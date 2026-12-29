@@ -1,16 +1,6 @@
-/* Specmob v3. Wrap a page in .v3: it re-points the shared colour and font variables,
-   so the navbar, footer and shared parts follow the new look without their own copy of it. */
-.v3 {
-  --bg: #FFFFFF; --surface: #F3F4F5; --surface-2: #F3F4F5;
-  --border: #DCDFE3; --border-hover: #C9CDD3;
-  --text-1: #121212; --text-2: #565C66; --text-3: #5F6570;
-  --font-serif: var(--font-sans);
-  --r-full: 14px; --max-w: 1312px;
-  min-height: 100vh; background: var(--bg); color: var(--text-1);
-  font-size: 17px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-x: clip;
-}
+/* Specmob v3: shared parts. Black on white; colour belongs to the phones. Page styles are in pages.css. */
+.v3 { min-height: 100vh; font-size: 17px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-x: clip; }
 .v3 ::selection { background: var(--text-1); color: #fff; }
-.v3 .nb { border-bottom: 1px solid var(--border); }
 .v3 ul, .v3 ol { list-style: none; }
 .v3-wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 var(--page-px); }
 

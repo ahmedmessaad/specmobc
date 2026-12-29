@@ -78,7 +78,7 @@ export const buyNowOrWait: Guide = {
         [`You own a Galaxy S24 or S25`, `Usually no rush. Check the Smart Score gap on a [compare page](/compare) before paying for a year-over-year change.`],
         [`Phone is four or more years old and holding up`, `You have time. Waiting for the S27 and the previous-generation discounts that follow is the cheapest path.`],
         [`You want to spend less than a flagship`, `Look at last year’s flagship and the best upper mid-range phones. [This guide](/guides/last-years-flagship-or-this-years-phone) explains how to decide.`],
-        [`You have a carrier deal with a trade-in`, `Check when the offer ends. See what your old phone is worth in the [trade-in estimator](/tradein-estimate), since resale and trade-in values fall with age.`],
+        [`You have a carrier deal with a trade-in`, `Check when the offer ends. Compare it with what your old phone sells for used, since resale and trade-in values fall with age.`],
       ],
     },
 

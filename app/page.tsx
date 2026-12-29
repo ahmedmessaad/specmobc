@@ -1,76 +1,102 @@
-// app/page.tsx
 import type { Metadata } from 'next'
-import Navbar from '@/app/components/Navbar'
-import Footer from '@/app/components/Footer'
+import Link from 'next/link'
+import BudgetPick from '@/app/components/finder/BudgetPick'
+import GuideCards from '@/app/components/guide/GuideCards'
+import HomeCompare from '@/app/components/home/HomeCompare'
 import JsonLd from '@/app/components/JsonLd'
-import PriceDial from '@/app/components/home/PriceDial'
-import { MostViewed } from '@/app/components/home/TrendingTabs'
-import UpcomingTabs from '@/app/components/home/UpcomingTabs'
-import { HOME_FAQ, HOME_GUIDE_CSS, HomeFaq, HowPicksWork, PicksByBudget, PicksByPriority } from '@/app/components/home/HomeGuide'
-import { BestTiles, BrandsRow, HOME_CSS, MostComparedSets, TradeInBanner, TrustStrip } from '@/app/components/home/HomeSections'
-import { api, optional } from '@/lib/api'
-import { OG_IMAGES, buildMetadata } from '@/lib/seo'
-import { buildFaqPage, buildItemList, buildOrganization, buildWebSite, phoneEntries } from '@/lib/structuredData'
+import CompareButton from '@/app/components/shared/CompareButton'
+import Page from '@/app/components/shared/Page'
+import PairCards from '@/app/components/shared/PairCards'
+import PhotoTile from '@/app/components/shared/PhotoTile'
+import Price from '@/app/components/shared/Price'
+import { getCatalog } from '@/lib/catalogServer'
+import { GUIDE_ROUTES, ROUTES } from '@/lib/config'
+import { findPhones, popularPairs, starterPhones, strongAndWeak } from '@/lib/finder'
 import { DEFAULT_DIAL_VALUE } from '@/lib/priceTiers'
-import { c } from '@/lib/tokens'
-import type { BestHubTile, ComparePair, FilterStats, HomeBlock, HomeBrandItem, HomeResponse, Phone } from '@/lib/types'
+import { OG_IMAGES, buildMetadata } from '@/lib/seo'
+import { buildOrganization, buildWebSite } from '@/lib/structuredData'
+import { tintsFor } from '@/lib/tints'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Specmob: Pick the Best Phone for Your Budget',
+  title: 'Specmob: Compare Phones and Find the Best One for You',
   description:
-    'Set a budget and we pick the highest-scoring phone up to that price. Browse top picks, compare up to three phones, ranked on hardware, never on sponsors.',
+    'Compare up to three phones side by side, find the best phone for your budget, and see top 10 lists for camera, battery life, gaming and more.',
   path: '/',
-  image: OG_IMAGES.home,
-  imageAlt: 'Specmob: pick the best phone for your budget',
+  image: OG_IMAGES.default,
+  imageAlt: 'Specmob: compare phones before you buy',
   absoluteTitle: true,
 })
 
-function block<T>(home: HomeResponse | null, id: HomeBlock['id']): T[] {
-  const found = home?.blocks.find(b => b.id === id)
-  return (found?.items ?? []) as unknown as T[]
-}
+const BUDGETS = [300, 500, 700, 1000, 1500]
+
+const NEEDS = [
+  ['Best cameras', 'camera-phones'], ['Longest battery life', 'battery-life-phones'], ['Gaming', 'gaming-phones'], ['Fast charging', 'fast-charging-phones'],
+  ['Small phones', 'compact-phones'], ['Light phones', 'lightweight-phones'], ['Folding phones', 'foldable-phones'], ['Water resistant', 'water-resistant-phones'],
+  ['Under $300', 'phones-under-300'], ['Under $500', 'phones-under-500'], ['Under $700', 'phones-under-700'],
+] as const
 
 export default async function HomePage() {
-  const [home, stats, pick] = await Promise.all([
-    api.discover.home(),
-    optional<FilterStats>(api.filters.stats()),
-    optional(api.phones.defaultPick(DEFAULT_DIAL_VALUE)).then(r => r?.phones[0] ?? null),
-  ])
-
-  const tiles = block<BestHubTile>(home, 'categories')
-  const compared = block<ComparePair>(home, 'most_compared')
-  const viewed = block<Phone>(home, 'most_viewed')
-  const upcoming = block<Phone>(home, 'coming_soon')
-  const brands = block<HomeBrandItem>(home, 'brands')
+  const catalog = await getCatalog()
+  const first = findPhones(catalog, DEFAULT_DIAL_VALUE, [], 1).phones[0]
+  const seen = new Set<number>()
+  const picks = BUDGETS.flatMap(budget => {
+    const phone = findPhones(catalog, budget, [], 5).phones.find(p => (p.price_usd as number) <= budget && !seen.has(p.id))
+    if (!phone) return []
+    seen.add(phone.id)
+    return [{ budget, phone }]
+  })
+  const tints = tintsFor(picks.map(p => p.phone.id))
 
   return (
-    <div style={{ minHeight: '100vh', background: c.bg }}>
+    <Page className="hm">
       <JsonLd data={buildWebSite()} />
       <JsonLd data={buildOrganization()} />
-      <JsonLd data={buildFaqPage(HOME_FAQ)} />
-      <JsonLd data={viewed.length ? buildItemList('Most viewed phones', phoneEntries(viewed)) : null} />
 
-      <Navbar />
+      <HomeCompare starters={starterPhones(catalog)} />
 
-      <main>
-        <PriceDial initialPick={pick} />
-        <TrustStrip stats={stats} />
-        <HowPicksWork />
-        <BestTiles tiles={tiles} />
-        <PicksByBudget />
-        <PicksByPriority />
-        <MostViewed phones={viewed} />
-        <MostComparedSets pairs={compared} />
-        <UpcomingTabs phones={upcoming} />
-        <BrandsRow brands={brands} />
-        <HomeFaq />
-        <TradeInBanner />
-        <div style={{ height: 0 }} />
-      </main>
+      {first && (
+        <section className="v3-sec">
+          <div className="v3-wrap">
+            <h2 className="v3-h2">The best phone for your budget</h2>
+            <BudgetPick first={first} />
+            <ul className="hm-picks">
+              {picks.map(({ budget, phone }, i) => (
+                <li key={budget}>
+                  <span className="hm-bud">Under ${budget.toLocaleString('en-US')}</span>
+                  <PhotoTile phone={phone} color={tints[i].tile} />
+                  <div className="hm-txt"><h3 className="v3-h3"><Link href={phone.path} prefetch={false}>{phone.display_name}</Link></h3><p>{strongAndWeak(phone).good}</p></div>
+                  <Price usd={phone.price_usd} />
+                  <CompareButton phone={phone} className="v3-btn is-line is-small" />
+                </li>
+              ))}
+            </ul>
+            <p className="v3-small fd-guide">Prices are a guide. The store shows the real one.</p>
+          </div>
+        </section>
+      )}
 
-      <Footer />
-      <style>{HOME_CSS}</style>
-      <style>{HOME_GUIDE_CSS}</style>
-    </div>
+      <PairCards title="Popular comparisons" pairs={popularPairs(catalog).slice(0, 6)} />
+
+      <section className="v3-sec">
+        <div className="v3-wrap">
+          <h2 className="v3-h2">Find a phone by what you need</h2>
+          <ul className="hm-needs">
+            {NEEDS.map(([label, slug]) => <li key={slug}><Link href={ROUTES.category(slug)} prefetch={false}>{label}</Link></li>)}
+            <li><Link href={ROUTES.brands} prefetch={false}>All brands</Link></li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="v3-sec">
+        <div className="v3-wrap">
+          <div className="hm-band">
+            <div><h2 className="v3-h2">How long will your next phone last?</h2><p className="v3-lead">See what ends a phone&apos;s life, and how many years of updates to look for.</p></div>
+            <Link href={GUIDE_ROUTES.article('how-long-will-a-phone-last')} className="v3-btn">Read the guide</Link>
+          </div>
+        </div>
+      </section>
+
+      <GuideCards title="Before you buy" slugs={['how-much-should-you-spend-on-a-phone', 'last-years-flagship-or-this-years-phone', 'choose-a-phone-camera-by-what-you-shoot']} />
+    </Page>
   )
 }

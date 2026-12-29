@@ -11,7 +11,7 @@ const BY_CATEGORY: Record<string, string[]> = {
   'phones-under-500': ['how-much-should-you-spend-on-a-phone', 'how-to-spot-a-real-phone-deal'],
   'phones-under-700': ['how-much-should-you-spend-on-a-phone', 'last-years-flagship-or-this-years-phone'],
 }
-const FALLBACK = ['how-to-read-a-phone-spec-sheet', 'what-a-smart-score-means']
+const FALLBACK = ['how-to-read-a-phone-spec-sheet', 'how-long-will-a-phone-last']
 
 export default function GuideLinks({ category }: { category: string }) {
   return <GuideCards title="Read before you decide" slugs={BY_CATEGORY[category] ?? FALLBACK} />

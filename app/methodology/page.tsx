@@ -39,7 +39,7 @@ export default async function MethodologyPage() {
       title="How we score"
       toc={TOC}
       lede={
-        <p>
+        <p className="v3-lead">
           Every score and ranking on Specmob is worked out from listed specifications and official EU label figures with fixed
           formulas. No AI model sets a score. We do not run hands-on tests, we do not accept payment for placement, and every
           brand is scored by the same rules.
@@ -78,8 +78,7 @@ export default async function MethodologyPage() {
 
       <Section id="prices" title="Prices">
         <P>
-          Prices are shown in US dollars. The price on a phone page is the lowest US price we have checked across its
-          storage versions. Buy buttons appear only when a retailer offer exists, and some retail links are affiliate links (see our{' '}
+          Prices are shown in US dollars. A price marked "reference price" is a guide only. A checked price shows the day we checked it. Buy buttons appear only when a retailer offer exists, and some retail links are affiliate links (see our{' '}
           <a href={`${ROUTES.terms}#affiliate`}>affiliate disclosure</a>). Affiliate relationships never change a ranking.
         </P>
         <P>

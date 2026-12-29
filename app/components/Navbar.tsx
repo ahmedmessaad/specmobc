@@ -1,172 +1,71 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowRight, Menu, Search, X } from 'lucide-react'
-
-import { ROUTES } from '@/lib/config'
-import { z } from '@/lib/tokens'
+import { Menu, Search, X } from 'lucide-react'
 import { useCompare } from '@/lib/compareStore'
-
+import { GUIDE_ROUTES, MAX_COMPARE, ROUTES } from '@/lib/config'
 import Logo from './Logo'
-import MobileNav from './nav/MobileNav'
-import NavMenus from './nav/NavMenus'
-import NavSearch from './nav/NavSearch'
-import { MOBILE_BREAKPOINT, buildCompareHref } from './nav/navConfig'
-import { NAV_CSS } from './nav/navStyles'
+import SearchBox from './shared/SearchBox'
 
-type MobileMode = 'menu' | 'search'
+const LINKS = [
+  { label: 'Best phones', href: ROUTES.best },
+  { label: 'Phone Finder', href: ROUTES.pick },
+  { label: 'Compare', href: ROUTES.compare },
+  { label: 'Brands', href: ROUTES.brands },
+  { label: 'Guides', href: GUIDE_ROUTES.index },
+]
 
-/**
- * Navbar shell. Layout, shortcuts, and mobile sheet state live here;
- * search, menus, and the sheet are in ./nav/.
- *
- * Keeps: the logo, token colours/radii, and the --nav-h height.
- */
 export default function Navbar() {
-  const pathname = usePathname()
+  const pathname = usePathname() ?? ''
+  const { phones } = useCompare()
+  const [open, setOpen] = useState<'menu' | 'search' | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const count = phones.length
+  const compareHref = count >= 2 ? ROUTES.comparePair(...phones.map(p => p.full_slug)) : ROUTES.compare
+  const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? 'page' as const : undefined)
 
-  const { phones: comparePhones } = useCompare()
-  const compareCount = comparePhones.length
-  const compareHref = buildCompareHref(comparePhones.map(p => p.full_slug))
+  useEffect(() => { setOpen(null) }, [pathname])
 
-  const [mobile, setMobile] = useState<MobileMode | null>(null)
-  const [sheetTop, setSheetTop] = useState(64)
-
-  const navRef = useRef<HTMLElement>(null)
-  const searchRef = useRef<HTMLInputElement>(null)
-  const menuBtnRef = useRef<HTMLButtonElement>(null)
-  const searchBtnRef = useRef<HTMLButtonElement>(null)
-  const opener = useRef<MobileMode>('menu')
-
-  const openMobile = useCallback((mode: MobileMode) => {
-    // Measure the real navbar position so the sheet sits flush under it,
-    // even when a banner above the navbar pushes it down the page.
-    const bottom = navRef.current?.getBoundingClientRect().bottom ?? 64
-    setSheetTop(Math.max(0, Math.round(bottom)))
-    opener.current = mode
-    setMobile(mode)
-  }, [])
-
-  const closeMobile = useCallback(() => {
-    setMobile(null)
-    const target = opener.current === 'search' ? searchBtnRef.current : menuBtnRef.current
-    target?.focus()
-  }, [])
-
-  // Route change closes the sheet.
-  useEffect(() => {
-    setMobile(null)
-  }, [pathname])
-
-  // Growing past the mobile breakpoint closes the sheet.
-  useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`)
-    const onChange = () => {
-      if (!mq.matches) setMobile(null)
-    }
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-
-  // "/" or Cmd/Ctrl+K jumps to search.
+  // "/" or Ctrl+K jumps to the search.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'
-      const isSlash = e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey
-      if (!isCmdK && !isSlash) return
-
-      if (isSlash) {
-        const el = e.target as HTMLElement | null
-        if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
-      }
-
-      e.preventDefault()
-      if (window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`).matches) {
-        openMobile('search')
-      } else {
-        searchRef.current?.focus()
-        searchRef.current?.select()
+      const typing = (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')
+      if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) {
+        e.preventDefault()
+        setOpen('search')
+        requestAnimationFrame(() => input.current?.focus())
       }
     }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [openMobile])
+  const toggle = (what: 'menu' | 'search') => {
+    setOpen(o => (o === what ? null : what))
+    if (what === 'search') requestAnimationFrame(() => input.current?.focus())
+  }
 
   return (
-    <>
-      <nav
-        ref={navRef}
-        aria-label="Main"
-        className="nb"
-        style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: z.nav,
-          height: 'var(--nav-h)',
-        }}
-      >
-        <div className="nb-row">
-          <Link prefetch={false}
-            href={ROUTES.home}
-            style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
-          >
-            <Logo />
-          </Link>
-
-          <div className="nb-search-slot">
-            <NavSearch inputRef={searchRef} />
-          </div>
-
-          <div className="nb-right">
-            <NavMenus pathname={pathname} compareCount={compareCount} compareHref={compareHref} />
-            <Link prefetch={false} href={ROUTES.pick} className="nb-cta">
-              Phone Finder
-              <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="nb-mobile-actions">
-            {!mobile && (
-              <button
-                ref={searchBtnRef}
-                type="button"
-                className="nb-icon-btn"
-                aria-label="Search phones"
-                onClick={() => openMobile('search')}
-              >
-                <Search size={19} strokeWidth={2.25} aria-hidden="true" />
-              </button>
-            )}
-            <button
-              ref={menuBtnRef}
-              type="button"
-              className="nb-icon-btn"
-              aria-label={mobile ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobile !== null}
-              aria-controls="nb-mobile"
-              onClick={() => (mobile ? closeMobile() : openMobile('menu'))}
-            >
-              {mobile ? <X size={20} strokeWidth={2.25} aria-hidden="true" /> : <Menu size={20} strokeWidth={2.25} aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {mobile && (
-        <MobileNav
-          top={sheetTop}
-          autoFocusSearch={mobile === 'search'}
-          pathname={pathname}
-          compareCount={compareCount}
-          compareHref={compareHref}
-          onClose={closeMobile}
-        />
+    <header className={`nb${open === 'search' ? ' is-search' : ''}${pathname === '/' ? ' is-home' : ''}`}>
+      <div className="v3-wrap nb-in">
+        <Link href={ROUTES.home} className="nb-logo" aria-label="Specmob home"><Logo /></Link>
+        <nav className="nb-links" aria-label="Main">
+          {LINKS.map(l => <Link key={l.href} href={l.href} aria-current={current(l.href)}>{l.label}</Link>)}
+        </nav>
+        <div className="nb-search"><SearchBox inputRef={input} onDone={() => setOpen(null)} /></div>
+        <Link href={compareHref} className="nb-tray" aria-label={`Compare: ${count} of ${MAX_COMPARE} phones chosen`}>
+          <span>To compare</span><i>{count}/{MAX_COMPARE}</i>
+        </Link>
+        <button type="button" className="nb-icon" aria-label="Search" aria-expanded={open === 'search'} onClick={() => toggle('search')}><Search size={24} strokeWidth={2.2} aria-hidden="true" /></button>
+        <button type="button" className="nb-icon" aria-label="Menu" aria-expanded={open === 'menu'} onClick={() => toggle('menu')}>{open === 'menu' ? <X size={26} strokeWidth={2.2} aria-hidden="true" /> : <Menu size={26} strokeWidth={2.2} aria-hidden="true" />}</button>
+      </div>
+      {open === 'menu' && (
+        <nav className="nb-menu" aria-label="Menu">
+          {LINKS.map(l => <Link key={l.href} href={l.href} aria-current={current(l.href)}>{l.label}</Link>)}
+        </nav>
       )}
-
-      <style>{NAV_CSS}</style>
-    </>
+    </header>
   )
 }

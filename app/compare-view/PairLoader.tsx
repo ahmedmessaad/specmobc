@@ -1,72 +1,41 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import CompareClient from '@/app/components/compare/CompareClient'
-import Loading from '@/app/compare/[phones]/loading'
-import { getComparePair } from '@/lib/api'
+import Link from 'next/link'
+import CompareView from '@/app/components/compare/CompareView'
+import { loadPhone, type ComparedPhone } from '@/lib/catalog'
 import { ROUTES, parsePairSlug } from '@/lib/config'
-import { c, f } from '@/lib/tokens'
 import { decodeSlug } from '@/lib/routing'
-import type { ComparePayload } from '@/lib/types'
 
-type State =
-  | { status: 'loading' }
-  | { status: 'ready'; data: ComparePayload }
-  | { status: 'missing' }
-  | { status: 'error' }
-
-const action: React.CSSProperties = {
-  display: 'inline-block', padding: '12px 22px', background: c.text1, color: '#fff', border: 0,
-  borderRadius: 'var(--r-md)', fontWeight: 600, fontSize: 14, cursor: 'pointer', textDecoration: 'none',
-}
-
-export default function PairLoader({ guides }: { guides: React.ReactNode }) {
-  const [state, setState] = useState<State>({ status: 'loading' })
+/** Opens any comparison that has no page of its own, from the saved phone files. */
+export default function PairLoader() {
+  const [state, setState] = useState<ComparedPhone[] | 'loading' | 'failed'>('loading')
 
   const load = useCallback(async () => {
-    setState({ status: 'loading' })
-    const slug = decodeSlug(window.location.pathname.split('/')[2] ?? '')
-    if (!parsePairSlug(slug).length) return window.location.replace(ROUTES.compare)
-
+    setState('loading')
+    const slugs = parsePairSlug(decodeSlug(window.location.pathname.split('/')[2] ?? ''))
+    if (!slugs.length) return window.location.replace(ROUTES.compare)
     try {
-      const res = await getComparePair(slug)
-      if (!res) return setState({ status: 'missing' })
-      if ('redirect' in res) return window.location.replace(res.redirect)
-
-      if (res.canonical.path !== `/compare/${slug}`) window.history.replaceState(null, '', res.canonical.path)
-      document.title = `${res.phones.map(p => p.display_name).join(' vs ')} | Specmob`
-      setState({ status: 'ready', data: res })
+      const phones = await Promise.all(slugs.map(loadPhone))
+      document.title = `${phones.map(p => p.phone.display_name).join(' vs ')} | Specmob`
+      setState(phones)
     } catch {
-      setState({ status: 'error' })
+      setState('failed')
     }
   }, [])
 
   useEffect(() => { void load() }, [load])
 
-  if (state.status === 'loading') return <Loading />
-
-  if (state.status === 'ready') {
-    const { data } = state
-    return (
-      <CompareClient
-        initialPhones={data.phones}
-        initialVerdict={data.verdict}
-        initialWinnerId={data.winner_id}
-        nextSteps={data.next_steps}
-        guides={guides}
-      />
-    )
-  }
-
+  if (Array.isArray(state)) return <CompareView initial={state} />
   return (
-    <main style={{ minHeight: '80vh', background: c.bg, display: 'grid', placeContent: 'center', justifyItems: 'center', gap: 16, padding: '48px var(--page-px)', textAlign: 'center' }}>
-      <h1 style={{ fontFamily: f.serif, fontSize: 32, color: c.text1, margin: 0 }}>
-        {state.status === 'missing' ? 'Comparison not found' : 'Could not load this comparison'}
-      </h1>
-      {state.status === 'error'
-        ? <button type="button" style={action} onClick={() => void load()}>Try again</button>
-        : <Link href={ROUTES.compare} style={action}>Start a new comparison</Link>}
-    </main>
+    <div className="v3-wrap st" role="status">
+      {state === 'loading' ? <p className="v3-lead">Loading the comparison</p> : (
+        <>
+          <h1 className="v3-h1">This comparison could not load</h1>
+          <p className="v3-lead">Check your connection and try again, or start a new comparison.</p>
+          <div className="st-act"><button type="button" className="v3-btn" onClick={() => void load()}>Try again</button><Link href={ROUTES.compare} className="v3-btn is-line">New comparison</Link></div>
+        </>
+      )}
+    </div>
   )
 }

@@ -1,10 +1,11 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Smartphone } from 'lucide-react'
+import PhotoTile from '@/app/components/shared/PhotoTile'
 import { api, getCategory, optional } from '@/lib/api'
 import { ROUTES } from '@/lib/config'
 import { formatUsd } from '@/lib/price'
 import type { GuideBlock } from '@/lib/guides/types'
+import { tintsFor } from '@/lib/tints'
 import type { Phone } from '@/lib/types'
 
 /* ------------------------------------------------------------------ */
@@ -22,8 +23,8 @@ export function Inline({ text }: { text: string }) {
         if (link) {
           const [, label, href] = link
           return href.startsWith('/')
-            ? <Link key={i} href={href} prefetch={false} className="ga-a">{label}</Link>
-            : <a key={i} href={href} target="_blank" rel="noopener noreferrer" className="ga-a">{label}</a>
+            ? <Link key={i} href={href} prefetch={false}>{label}</Link>
+            : <a key={i} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
         }
         const bold = part.match(/^\*\*([^*]+)\*\*$/)
         if (bold) return <strong key={i}>{bold[1]}</strong>
@@ -37,41 +38,29 @@ export function Inline({ text }: { text: string }) {
 /* Live blocks: phones pulled from the API when the page renders       */
 /* ------------------------------------------------------------------ */
 
-function LiveCard({ title, note, phones, href, hrefLabel }: {
+function PhoneList({ title, note, phones, href, hrefLabel }: {
   title: string
   note?: string
   phones: Phone[]
   href: string
   hrefLabel: string
 }) {
+  const tints = tintsFor(phones.map(p => p.id))
   return (
-    <aside className="ga-live" aria-label={title}>
-      <p className="ga-live-eyebrow">Live from Specmob</p>
-      <h3 className="ga-live-title">{title}</h3>
-      <ol className="ga-live-list">
+    <aside className="gd-phones" aria-label={title}>
+      <h3 className="v3-h3">{title}</h3>
+      <ol className="v3-rows">
         {phones.map((p, i) => (
           <li key={p.id}>
-            <Link href={p.path} prefetch={false} className="ga-live-row">
-              <span className="ga-live-rank" aria-hidden="true">{i + 1}</span>
-              <span className="ga-live-img">
-                {p.main_image_url
-                  ? <img src={p.main_image_url} alt="" loading="lazy" decoding="async" />
-                  : <Smartphone size={22} strokeWidth={1} />}
-              </span>
-              <span className="ga-live-text">
-                <b>{p.display_name}</b>
-                <small>
-                  {formatUsd(p.price_usd)}
-                  {p.overall_score != null && <> · Score {p.overall_score.toFixed(1)}/10</>}
-                </small>
-              </span>
-              <ArrowRight size={20} strokeWidth={1.5} aria-hidden="true" />
+            <Link href={p.path} prefetch={false}>
+              <PhotoTile phone={p} color={tints[i].tile} />
+              <span><b>{p.display_name}</b>{p.overall_score != null && `Scores ${p.overall_score.toFixed(1)}, `}{formatUsd(p.price_usd)}</span>
             </Link>
           </li>
         ))}
       </ol>
-      {note && <p className="ga-live-note">{note}</p>}
-      <Link href={href} prefetch={false} className="ga-live-more">{hrefLabel}</Link>
+      {note && <p className="v3-small">{note}</p>}
+      <Link href={href} prefetch={false} className="v3-btn is-line">{hrefLabel}</Link>
     </aside>
   )
 }
@@ -82,7 +71,7 @@ async function BestBlock({ block }: { block: Extract<GuideBlock, { t: 'best' }> 
   const phones = (res?.phones ?? []).slice(0, limit)
   if (!phones.length) return null
   return (
-    <LiveCard
+    <PhoneList
       title={block.title}
       note={block.note}
       phones={phones}
@@ -98,7 +87,7 @@ async function RankingBlock({ block }: { block: Extract<GuideBlock, { t: 'rankin
   const phones = (data?.phones ?? []).slice(0, limit)
   if (!data || !phones.length) return null
   return (
-    <LiveCard
+    <PhoneList
       title={block.title}
       note={(block as { note?: string }).note}
       phones={phones}
@@ -114,25 +103,25 @@ async function RankingBlock({ block }: { block: Extract<GuideBlock, { t: 'rankin
 
 export default function GuideBody({ blocks }: { blocks: GuideBlock[] }) {
   return (
-    <div className="ga-body">
+    <>
       {blocks.map((b, i) => {
         switch (b.t) {
           case 'h2':
-            return <h2 key={i} id={b.id} className="ga-h2">{b.text}</h2>
+            return <h2 key={i} id={b.id}>{b.text}</h2>
           case 'p':
-            return <p key={i} className="ga-p"><Inline text={b.text} /></p>
+            return <p key={i}><Inline text={b.text} /></p>
           case 'note':
-            return <p key={i} className="ga-note"><Inline text={b.text} /></p>
+            return <p key={i} className="gd-note"><Inline text={b.text} /></p>
           case 'ul':
             return (
-              <ul key={i} className="ga-ul">
+              <ul key={i}>
                 {b.items.map((item, j) => <li key={j}><Inline text={item} /></li>)}
               </ul>
             )
           case 'table':
             return (
-              <div key={i} className="ga-table-wrap">
-                <table className="ga-table">
+              <div key={i} className="gd-table">
+                <table>
                   <thead>
                     <tr>{b.head.map((h, j) => <th key={j} scope="col">{h}</th>)}</tr>
                   </thead>
@@ -152,6 +141,6 @@ export default function GuideBody({ blocks }: { blocks: GuideBlock[] }) {
             return null
         }
       })}
-    </div>
+    </>
   )
 }

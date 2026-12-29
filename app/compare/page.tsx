@@ -1,35 +1,25 @@
-// app/compare/page.tsx
-import GuideCards from '@/app/components/guide/GuideCards'
-import CompareClient, { type PairCard } from '@/app/components/compare/CompareClient'
+import type { Metadata } from 'next'
+import ComparePageRest from '@/app/components/compare/ComparePageRest'
+import CompareView from '@/app/components/compare/CompareView'
 import JsonLd from '@/app/components/JsonLd'
-import { api, optional } from '@/lib/api'
+import Page from '@/app/components/shared/Page'
 import { ROUTES } from '@/lib/config'
-import { buildBreadcrumbList, buildItemList } from '@/lib/structuredData'
-import type { CompareLandingResponse } from '@/lib/types'
+import { OG_IMAGES, buildMetadata } from '@/lib/seo'
+import { buildBreadcrumbList } from '@/lib/structuredData'
 
-export default async function ComparePage() {
-  const landing: CompareLandingResponse | null = await optional(api.discover.compareLanding())
+export const metadata: Metadata = buildMetadata({
+  title: 'Compare Phones: Up to 3 Side by Side',
+  description: 'Compare two or three phones side by side. See which one to get and why, then every difference in camera, battery, size, speed and price.',
+  path: ROUTES.compare,
+  image: OG_IMAGES.default,
+})
 
-  const suggested: PairCard[] = (landing?.most_compared ?? []).map(p => ({ path: p.path, phones: p.phones }))
-  const matchups: PairCard[] = (landing?.category_matchups ?? [])
-    .filter(m => m.phones.length >= 2)
-    .map(m => {
-      const top = m.phones.slice(0, 2)
-      return { path: ROUTES.comparePair(...top.map(p => p.full_slug)), phones: top, label: m.category.title }
-    })
-
-  const groups = (landing?.category_groups ?? []).filter(g => g.phones.length >= 3)
-  const toCard = (g: (typeof groups)[number]): PairCard => {
-    const phones = g.phones.slice(0, 3)
-    return { path: ROUTES.comparePair(...phones.map(p => p.full_slug)), phones, label: g.category.title }
-  }
-  const trios: PairCard[] = groups.slice(0, 6).map(toCard)
-
+export default function ComparePage() {
   return (
-    <>
+    <Page>
       <JsonLd data={buildBreadcrumbList([{ name: 'Home', path: ROUTES.home }, { name: 'Compare', path: ROUTES.compare }])} />
-      <JsonLd data={suggested.length ? buildItemList('Most compared phones', suggested.map(s => ({ path: s.path, name: s.phones.map(p => p.display_name).join(' vs ') }))) : null} />
-      <CompareClient initialPhones={[]} suggested={suggested} matchups={matchups} trios={trios} nextSteps={landing?.next_steps ?? []} guides={<GuideCards title="Read before you decide" slugs={['how-to-read-a-phone-spec-sheet', 'what-a-smart-score-means', 'last-years-flagship-or-this-years-phone']} />} />
-    </>
+      <CompareView initial={[]} />
+      <ComparePageRest title="Popular comparisons" />
+    </Page>
   )
 }

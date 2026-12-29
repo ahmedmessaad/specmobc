@@ -1,12 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Suspense } from 'react'
 import type { Metadata } from 'next'
-import Footer from '@/app/components/Footer'
-import Navbar from '@/app/components/Navbar'
 import GuideBody from '@/app/components/guide/GuideBody'
-import { GUIDE_CSS } from '@/app/components/guide/guideStyles'
-import { FIELD_BY_TIER } from '@/app/components/dial/field'
+import Crumbs from '@/app/components/shared/Crumbs'
+import Page from '@/app/components/shared/Page'
 import { ROUTES, SITE_NAME, SITE_URL } from '@/lib/config'
 import { GUIDE_ROUTES } from '@/lib/guides/routes'
 import { GUIDES, getGuide, plain, readMinutes } from '@/lib/guides'
@@ -74,78 +71,49 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   ]
 
   return (
-    <div className="gd" style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+    <Page>
       {jsonLd.map((d, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
       ))}
-      <Suspense fallback={null}><Navbar /></Suspense>
-
-      <header className="gd-hero" style={{ ['--field' as string]: FIELD_BY_TIER[guide.field] }}>
-        <div className="gd-hero-in">
-          <ol className="gd-crumbs">
-            <li><Link href={ROUTES.home}>Home</Link></li>
-            <li><Link href={GUIDE_ROUTES.index}>Guides</Link></li>
-            <li aria-current="page">{plain(guide.title)}</li>
-          </ol>
-          <h1 className="gd-title">{guide.title}</h1>
-          <p className="gd-lede">{guide.lede}</p>
-          <div className="gd-meta">
-            <span>By <b>{author.name}</b></span>
-            <span>Published {formatDate(guide.published)}</span>
-            {guide.updated !== guide.published && <span>Updated {formatDate(guide.updated)}</span>}
-            <span>{readMinutes(guide)} min read</span>
+      <div className="v3-wrap">
+        <Crumbs items={[{ name: 'Guides', path: GUIDE_ROUTES.index }, { name: plain(guide.title) }]} />
+        <header className={`gd-head${image ? '' : ' is-plain'}`}>
+          <div>
+            <h1 className="v3-h1">{guide.title}</h1>
+            <p className="v3-lead">{guide.lede}</p>
+            <p className="gd-by">By <b>{author.name}</b>, updated {formatDate(guide.updated)}. {readMinutes(guide)} min read.</p>
           </div>
-        </div>
-      </header>
-
-      <main className="gd-main" style={{ ['--field' as string]: FIELD_BY_TIER[guide.field] }}>
-        <nav className="gd-toc" aria-label="On this page">
-          <p>On this page</p>
-          {toc.map(item => <a key={item.id} href={`#${item.id}`}>{item.label}</a>)}
-        </nav>
-
-        <article className="gd-col">
           {image && (
-            <figure className="gd-fig">
+            <figure>
               <img src={image.src} alt={image.alt} width={image.width} height={image.height} fetchPriority="high" decoding="async" />
-              <figcaption>
-                Photo by <a href={image.photographerUrl} target="_blank" rel="noopener noreferrer">{image.photographer}</a> on <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">Unsplash</a>
-              </figcaption>
+              <figcaption>Photo by <a href={image.photographerUrl} target="_blank" rel="noopener noreferrer">{image.photographer}</a> on <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">Unsplash</a></figcaption>
             </figure>
           )}
-          <section className="gd-short" aria-label="Key points">
-            <h2>In short</h2>
-            <ul>
-              {guide.takeaways.map(t => <li key={t}><span>{t}</span></li>)}
-            </ul>
-          </section>
-
-          <div className="gd-body">
+        </header>
+        <div className="gd-cols">
+          <nav className="gd-toc" aria-label="On this page">
+            <h2>On this page</h2>
+            <ul>{toc.map(item => <li key={item.id}><a href={`#${item.id}`}>{item.label}</a></li>)}</ul>
+          </nav>
+          <article className="gd-body">
+            <section className="gd-short">
+              <h2>The short answer</h2>
+              <ul>{guide.takeaways.map(t => <li key={t}>{t}</li>)}</ul>
+            </section>
             <GuideBody blocks={guide.blocks} />
-          </div>
-
-          <section className="gd-next gd-body" aria-label="Keep going">
-            <h2>Put it to use</h2>
-            <ul className="gd-next-list">
-              <li><Link href={ROUTES.category(list.slug)}>{list.label} <small>Our top 10 list</small></Link></li>
-              <li><Link href={ROUTES.pick}>Phone Finder <small>Budget and priorities, ranked top 5</small></Link></li>
-              <li><Link href={ROUTES.compare}>Compare phones <small>Up to three, with a verdict</small></Link></li>
-              <li><Link href={ROUTES.methodology}>How we score <small>What the Smart Score is made of</small></Link></li>
-            </ul>
-            {related.length > 0 && (
-              <>
-                <p className="gd-next-label">More guides</p>
-                <ul className="gd-next-list">
-                  {related.map(g => <li key={g.slug}><Link href={GUIDE_ROUTES.article(g.slug)}>{g.title}</Link></li>)}
-                </ul>
-              </>
-            )}
-          </section>
-        </article>
-      </main>
-
-      <Footer />
-      <style>{GUIDE_CSS}</style>
-    </div>
+          </article>
+        </div>
+      </div>
+      <section className="v3-sec">
+        <div className="v3-wrap v3-two">
+          <h2 className="v3-h2">What to do next</h2>
+          <ul className="v3-rows">
+            <li><Link href={ROUTES.category(list.slug)}><span><b>{list.label}</b>Our top 10 list</span></Link></li>
+            <li><Link href={ROUTES.pick}><span><b>Phone Finder</b>Set a budget and see the phones that fit</span></Link></li>
+            {related.slice(0, 2).map(g => <li key={g.slug}><Link prefetch={false} href={GUIDE_ROUTES.article(g.slug)}><span><b>{g.title}</b>Guide</span></Link></li>)}
+          </ul>
+        </div>
+      </section>
+    </Page>
   )
 }

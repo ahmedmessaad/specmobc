@@ -101,7 +101,7 @@ export const lastYearsFlagship: Guide = {
     },
     {
       t: 'p',
-      text: `Not sure what you need? [Find a phone](/phone-finder) with your budget and two priorities, or [compare](/compare) two candidates side by side. If you have an old phone to sell, [see what it is worth](/tradein-estimate) first. It changes the real price of the upgrade.`,
+      text: `Not sure what you need? [Find a phone](/phone-finder) with your budget and two priorities, or [compare](/compare) two candidates side by side. If you have an old phone to sell, check what it sells for used first. It changes the real price of the upgrade.`,
     },
   ],
   related: ['buy-now-or-wait-galaxy-s27', 'how-long-will-a-phone-last'],

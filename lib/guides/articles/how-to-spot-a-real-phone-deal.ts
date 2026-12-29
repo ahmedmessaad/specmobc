@@ -54,7 +54,7 @@ export const realPhoneDeal: Guide = {
       rows: [
         [`Straight discount`, `You pay less up front.`, `The return window, and whether the price includes tax. Shelf prices in the UK and EU include VAT. In the US, sales tax is usually added at checkout.`],
         [`Carrier bill credits`, `The discount arrives as monthly credits over 24 to 36 months.`, `Credits usually stop if you leave early, and the phone can stay locked until it is paid off.`],
-        [`Trade-in offer`, `The price assumes your old phone in good condition.`, `The offer can drop if the phone fails inspection. Check your phone’s value in the [trade-in estimator](/tradein-estimate) first.`],
+        [`Trade-in offer`, `The price assumes your old phone in good condition.`, `The offer can drop if the phone fails inspection. Check what your phone sells for used first.`],
         [`Gift card bundle`, `You get store credit, not a lower price.`, `Credit helps only if you would shop at that store anyway.`],
         [`Open-box or refurbished`, `A cheaper unit with some history.`, `Battery health, warranty length and whether the phone is unlocked.`],
       ],

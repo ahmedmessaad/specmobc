@@ -1,12 +1,9 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import AdSlot from '@/app/components/ads/AdSlot'
-import CompareBar from '@/app/components/CompareBar'
 import Footer from '@/app/components/Footer'
 import Navbar from '@/app/components/Navbar'
-import { useToast } from '@/app/components/Toast'
 import { analytics } from '@/lib/analytics'
 import { api } from '@/lib/api'
 import { isLikelyBot } from '@/lib/bot'
@@ -42,15 +39,13 @@ function listOf(items: string[]): string {
 }
 
 export default function PhoneDetailClient({ phone, similar, compareWith, fullSpecs, faq, guides }: Props) {
-  const { toast } = useToast()
   const { region, rates } = useRegion()
   const compare = useCompare()
 
   const [offers, setOffers] = useState<PhoneOffer[]>(phone.offers?.offers ?? [])
   const [variantId, setVariantId] = useState<number | null>((phone.variants.find(v => v.is_default) ?? phone.variants[0])?.id ?? null)
   const [galleryOpen, setGalleryOpen] = useState(false)
-  const [pastButtons, setPastButtons] = useState(false)
-  const buttonsRef = useRef<HTMLDivElement>(null)
+  const [shared, setShared] = useState<'copied' | 'failed' | null>(null)
 
   useEffect(() => {
     if (isLikelyBot()) return
@@ -63,15 +58,6 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
     analytics.phoneView({ id: phone.id, brand: phone.brand, display_name: phone.display_name, price_usd: phone.price_usd })
     trackPageView('phone', phone.path, phone.id, region)
   }, [phone.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // The small buy bar on phones appears once the main buttons have scrolled away.
-  useEffect(() => {
-    const el = buttonsRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => setPastButtons(!e.isIntersecting && e.boundingClientRect.top < 0))
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
 
   const tint = tintsFor([phone.id])[0]
   const photos = useMemo(() => galleryUrls(phone), [phone])
@@ -123,15 +109,10 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
 
   // ── compare and share ────────────────────────────────────────────────────
   const inCompare = compare.phones.some(p => p.id === phone.id)
-  const toggleCompare = () => {
-    if (inCompare) return compare.remove(phone.id)
-    if (compare.phones.length >= MAX_COMPARE) return toast(`You can compare up to ${MAX_COMPARE} phones`, 'error')
-    compare.add(phone)
-  }
+  const compareFull = !inCompare && compare.phones.length >= MAX_COMPARE
   const share = async () => {
     const result = await shareUrl({ title: phone.display_name })
-    if (result === 'copied') toast('Link copied', 'success')
-    else if (result === 'failed' && !navigator.share) toast('Could not copy the link. Copy it from the address bar.', 'error')
+    if (result === 'copied' || (result === 'failed' && !navigator.share)) setShared(result)
   }
 
   const { best_for: bestFor, not_for_if: notFor } = phone.insights
@@ -153,7 +134,7 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
                 <li aria-current="page">{phone.name}</li>
               </ol>
             </nav>
-            <button type="button" onClick={share}>Share</button>
+            <button type="button" onClick={share} aria-live="polite">{shared === 'copied' ? 'Link copied' : shared ? 'Copy it from the address bar' : 'Share'}</button>
           </div>
 
           <div className="pg-top">
@@ -186,10 +167,11 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
                 )}
               </div>
 
-              <div className={`pg-cta${buy ? '' : ' is-single'}`} ref={buttonsRef}>
+              <div className={`pg-cta${buy ? '' : ' is-single'}`}>
                 {buyLink('v3-btn', search ? `Find on ${search.host}` : <>Check price<span className="v3-only-d">on {main?.host}</span></>, 'detail_primary')}
-                <button type="button" className="v3-btn is-line" aria-pressed={inCompare} onClick={toggleCompare}>{inCompare ? 'Added to compare' : 'Add to compare'}</button>
+                <button type="button" className="v3-btn is-line" aria-pressed={inCompare} disabled={compareFull} onClick={() => (inCompare ? compare.remove(phone.id) : compare.add(phone))}>{inCompare ? 'Added to compare' : 'Add to compare'}</button>
               </div>
+              {compareFull && <p className="v3-small">You already have {MAX_COMPARE} phones to compare. <Link href={ROUTES.comparePair(...compare.phones.map(p => p.full_slug))}>See them</Link></p>}
 
               <div className="pg-fine">
                 {main && <p className="v3-only-m">Opens {main.host}{main.otherSize ? `, ${variantLabel(main.offer)}` : ''}</p>}
@@ -213,23 +195,13 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
         <ShouldYouBuy name={phone.name} yes={fit.yes} no={fit.no} pale={tint.pale} />
         <GoodAt phone={phone} specs={fullSpecs} tint={tint} />
         <Rivals phone={phone} rivals={rivals} pairs={pairs} />
-        <div className="v3-wrap"><AdSlot id="phone-2" /></div>
         <SpecSheet name={phone.display_name} groups={groups} />
         <Questions name={phone.name} items={faq} updatedAt={phone.updated_at} />
         <WhereNext phone={phone} similar={similar} />
-        <div className="v3-wrap">{guides}</div>
+        {guides}
       </main>
 
-      {pastButtons && compare.phones.length === 0 && buy && (
-        <div className="pg-bar">
-          <p><b>{price}</b><span>{phone.name}</span></p>
-          <button type="button" className="v3-btn is-line" onClick={toggleCompare}>Compare</button>
-          {buyLink('v3-btn', 'Check price', 'detail_bar')}
-        </div>
-      )}
-
       <Footer />
-      <CompareBar />
       <style>{PHONE_CSS}</style>
     </div>
   )

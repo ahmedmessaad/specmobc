@@ -105,7 +105,7 @@ export const refurbishedGuide: Guide = {
     { t: 'h2', id: 'sell', text: `If you are selling your own phone` },
     {
       t: 'p',
-      text: `The same checks apply in reverse. Sign out of your Apple or Google account, remove the SIM or eSIM, and reset the phone to factory settings. Buyers pay more for a phone with documented battery health and no locks. [See what your phone is worth](/tradein-estimate) before you accept a trade-in offer, since the estimate shows how condition changes the price.`,
+      text: `The same checks apply in reverse. Sign out of your Apple or Google account, remove the SIM or eSIM, and reset the phone to factory settings. Buyers pay more for a phone with documented battery health and no locks. Check what the same model in the same condition sells for used before you accept a trade-in offer.`,
     },
     {
       t: 'p',

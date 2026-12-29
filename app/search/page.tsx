@@ -1,12 +1,12 @@
-// app/search/page.tsx
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
+import SearchResults from '@/app/components/search/SearchResults'
+import Page from '@/app/components/shared/Page'
 import { noindexMetadata } from '@/lib/seo'
-import SearchResultsClient from '@/app/components/search/SearchResultsClient'
 
-// Static shell. Results are fetched in the browser, so crawlers hitting
-// /search?q=... never start a server render.
+// One static page. The browser finds the phones, from the file saved with the site.
 export const metadata: Metadata = noindexMetadata('/search', 'Search phones')
 
 export default function SearchPage() {
-  return <SearchResultsClient />
+  return <Page><Suspense fallback={null}><SearchResults /></Suspense></Page>
 }

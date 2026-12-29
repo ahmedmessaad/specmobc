@@ -7,7 +7,7 @@ function guideSlugs(phone: PhoneDetail): string[] {
   if ((phone.fast_charging_w ?? 0) >= 45) slugs.push('fast-charging-explained')
   if ((phone.refresh_rate_hz ?? 0) >= 90) slugs.push('oled-lcd-and-refresh-rate-explained')
   if (phone.main_camera_mp) slugs.push('choose-a-phone-camera-by-what-you-shoot')
-  slugs.push('how-to-read-a-phone-spec-sheet', 'what-a-smart-score-means', 'how-much-should-you-spend-on-a-phone')
+  slugs.push('how-to-read-a-phone-spec-sheet', 'how-long-will-a-phone-last', 'how-much-should-you-spend-on-a-phone')
   return slugs
 }
 

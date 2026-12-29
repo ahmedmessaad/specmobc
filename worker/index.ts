@@ -87,6 +87,7 @@ const redirect = (path: string, url: URL) => Response.redirect(new URL(path, url
 const isGone = (pathname: string) =>
   /^\/sitemap-(rest|main|gone)\.xml$/.test(pathname) ||
   pathname === '/trade-in' ||
+  pathname === '/tradein-estimate' ||
   pathname.startsWith('/trade-in/')
 
 function legacyHomeRedirect(url: URL): Response | null {

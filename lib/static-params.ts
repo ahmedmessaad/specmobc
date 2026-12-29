@@ -1,5 +1,8 @@
 import known from './known-slugs.json'
 import { api } from './api'
+import { getCatalog } from './catalogServer'
+import { ROUTES } from './config'
+import { popularPairs } from './finder'
 import { MAX_COMPARE, PAIR_SEPARATOR } from './routing'
 import { collect } from './sitemap-xml'
 
@@ -28,13 +31,14 @@ function isCanonicalPair(slug: string): boolean {
 }
 
 /**
- * Pairs that get their own HTML file: every indexable pair plus the ones linked as most compared.
+ * Pairs that get their own HTML file: every indexable pair plus the ones linked as popular.
  * All other pairs are served by the client-rendered shell in app/compare-view.
  */
 export async function compareParams(): Promise<{ phones: string }[]> {
-  const [indexable, landing] = await Promise.all([collect('compares'), api.discover.compareLanding()])
+  const [indexable, landing, catalog] = await Promise.all([collect('compares'), api.discover.compareLanding(), getCatalog()])
   const slugs = new Set(
-    [...indexable, ...landing.most_compared].map(p => p.path.replace(/^\/compare\//, '')),
+    [...indexable.map(p => p.path), ...landing.most_compared.map(p => p.path), ...popularPairs(catalog).map(pair => ROUTES.comparePair(...pair.map(p => p.full_slug)))]
+      .map(path => path.replace(/^\/compare\//, '')),
   )
   const pairs = [...slugs].filter(isCanonicalPair)
   // A static export refuses a dynamic route with no pages, so keep one (noindex, unlinked) until real pairs exist.

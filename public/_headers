@@ -18,23 +18,8 @@ https://:worker.:subdomain.workers.dev/*
   Content-Type: image/png
   X-Robots-Tag: noindex
 
-/phone-finder/opengraph-image.png
+/data/*
   X-Robots-Tag: noindex
 
-/compare/opengraph-image.png
-  X-Robots-Tag: noindex
-
-/tradein-estimate/opengraph-image.png
-  X-Robots-Tag: noindex
-
-/og-image.png
-  X-Robots-Tag: noindex
-
-/og-home.png
-  X-Robots-Tag: noindex
-
-/og-compare.png
-  X-Robots-Tag: noindex
-
-/og-image1.png
+/social-card.png
   X-Robots-Tag: noindex

@@ -53,7 +53,7 @@ export default function PhoneGallery({ name, photos, color, open, onOpen }: Prop
         <button type="button" className="pg-shut v3-only-m" aria-label="Close photo" onClick={() => onOpen(false)}><X size={20} aria-hidden="true" /></button>
       </div>
 
-      <div className={`pg-thumbs scrollbar-none${many ? '' : ' v3-only-m'}`} role="group" aria-label="Choose a photo">
+      <div className={`pg-thumbs${many ? '' : ' v3-only-m'}`} role="group" aria-label="Choose a photo">
         {photos.map((url, i) => (
           <button
             key={url}

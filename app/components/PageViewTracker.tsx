@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation'
 import { trackPageView } from '@/lib/events'
 
 // Pages that already track themselves with richer data (phone id etc.).
-const SELF_TRACKED = /^\/(brands\/[^/]+|phones\/[^/]+|best\/[^/]+|tradein-estimate)\/?$/
+const SELF_TRACKED = /^\/(brands\/[^/]+|phones\/[^/]+|best\/[^/]+)\/?$/
 
 function pageTypeOf(path: string) {
   if (path === '/') return 'home' as const

@@ -1,10 +1,12 @@
 // app/compare/[phones]/page.tsx
-import GuideCards from '@/app/components/guide/GuideCards'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
-import CompareClient from '@/app/components/compare/CompareClient'
+import ComparePageRest from '@/app/components/compare/ComparePageRest'
+import CompareView from '@/app/components/compare/CompareView'
 import JsonLd from '@/app/components/JsonLd'
+import Page from '@/app/components/shared/Page'
 import { getComparePair } from '@/lib/api'
+import { comparedPhone } from '@/lib/comparedPhone'
 import { ROUTES } from '@/lib/config'
 import { buildMetadata, noindexMetadata, ogImageUrl } from '@/lib/seo'
 import { buildBreadcrumbList } from '@/lib/structuredData'
@@ -48,7 +50,7 @@ function compareTitle(phones: { brand: string; name: string; display_name: strin
   return candidates.find(t => t.length <= budget) ?? candidates[candidates.length - 1]
 }
 
-// Verdict first (it already opens with the winner's name), then every phone's Smart Score.
+// Verdict first (it already opens with the winner's name), then every phone's score.
 // The longest version that fits wins, so the sentence never ends mid-thought.
 function compareDescription(
   phones: Array<{ name: string; overall_score: number | null; compare_score?: number | null }>,
@@ -95,8 +97,10 @@ export default async function ComparePairPage({ params }: PageProps) {
 
   const names = res.phones.map(p => p.display_name).join(' vs ')
 
+  const phones = (await Promise.all(res.phones.map(p => comparedPhone(p.full_slug)))).filter(p => p !== null)
+
   return (
-    <>
+    <Page>
       <JsonLd
         data={buildBreadcrumbList([
           { name: 'Home', path: ROUTES.home },
@@ -104,13 +108,8 @@ export default async function ComparePairPage({ params }: PageProps) {
           { name: names, path: res.canonical.path },
         ])}
       />
-      <CompareClient
-        initialPhones={res.phones}
-        initialVerdict={res.verdict}
-        initialWinnerId={res.winner_id}
-        nextSteps={res.next_steps}
-        guides={<GuideCards title="Read before you decide" slugs={['how-to-read-a-phone-spec-sheet', 'what-a-smart-score-means', 'last-years-flagship-or-this-years-phone']} />}
-      />
-    </>
+      <CompareView initial={phones} verdict={{ text: res.verdict?.verdict ?? null, winnerId: res.winner_id }} />
+      <ComparePageRest path={res.canonical.path} />
+    </Page>
   )
 }

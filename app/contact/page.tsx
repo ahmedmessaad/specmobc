@@ -48,7 +48,7 @@ export default function ContactPage() {
         toc={TOC}
         lede={
           <>
-            <p>A wrong spec, a bug, feedback or a business question. Pick the closest topic or write to us directly.</p>
+            <p className="v3-lead">A wrong spec, a bug, feedback or a business question. Pick the closest topic or write to us directly.</p>
             <p>Including the phone name and what looks wrong makes corrections much faster.</p>
           </>
         }

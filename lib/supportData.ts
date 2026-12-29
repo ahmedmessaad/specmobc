@@ -21,7 +21,7 @@ export interface CryptoAddress {
 
 export const COST_ITEMS: CostItem[] = [
   { label: 'Database storage', detail: 'Postgres storage tier upgrade', monthlyUsd: 15, status: 'needed' },
-  { label: 'API hosting', detail: 'Render — upgrading off the free tier to remove cold starts', monthlyUsd: 7, status: 'needed' },
+  { label: 'API hosting', detail: 'Render, upgrading off the free tier to remove cold starts', monthlyUsd: 7, status: 'needed' },
 ]
 
 export const MONTHLY_GOAL_USD = COST_ITEMS.reduce((sum, item) => sum + item.monthlyUsd, 0)

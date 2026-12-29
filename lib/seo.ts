@@ -15,16 +15,14 @@ export function absoluteUrl(path: string | null | undefined): string | null {
  * give it a new file name.
  */
 export const OG_IMAGES = {
-  default: '/og-image.png',
-  home: '/og-home.png',
-  compare: '/og-compare.png',
+  default: '/social-card.png',
 } as const
 
 /**
  * Per-URL card for a phone, compare pair or category: /<path>/opengraph-image, rendered at build.
  * Bump OG_VERSION when the card design changes, because social platforms keep the old image by URL.
  */
-export const OG_VERSION = '4'
+export const OG_VERSION = '5'
 export function ogImageUrl(pagePath: string): string {
   return `${SITE_URL.replace(/\/$/, '')}${pagePath}/opengraph-image?v=${OG_VERSION}`
 }
@@ -58,7 +56,7 @@ export interface PageMetaInput {
 export function buildMetadata(input: PageMetaInput): Metadata {
   const description = truncate(input.description, 158)
   const canonical = input.path
-  const image = absoluteUrl(input.image) ?? `${SITE_URL}/og-image.png`
+  const image = absoluteUrl(input.image) ?? `${SITE_URL}${OG_IMAGES.default}`
   const fullTitle = input.absoluteTitle ? input.title : `${input.title} | ${SITE_NAME}`
 
   return {

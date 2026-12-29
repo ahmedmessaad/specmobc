@@ -34,9 +34,9 @@ export default function FundPage() {
       toc={TOC}
       lede={
         <>
-          <p>
+          <p className="v3-lead">
             Specmob is self-funded and has no sponsored placements. Rankings are built from specs, so the running costs
-            are covered by affiliate links, light ads and voluntary support.
+            are covered by affiliate links and voluntary support.
           </p>
           <p>
             Need help with a phone or the site? <a href={ROUTES.contact}>Contact us</a>. This page is only about funding.
@@ -52,7 +52,7 @@ export default function FundPage() {
         <div className="co-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Share of monthly cost covered">
           <div style={{ width: `${pct}%` }} />
         </div>
-        <p className="co-fine">Updated manually, not a live counter. Figures reflect actual hosting bills.</p>
+        <p className="v3-small">Updated manually, not a live counter. Figures reflect actual hosting bills.</p>
 
         <H3>Where it goes</H3>
         <Rows>
@@ -74,7 +74,7 @@ export default function FundPage() {
         {SUPPORT_LINKS.length > 0 && (
           <div className="co-actions">
             {SUPPORT_LINKS.map(link => (
-              <a key={link.label} className="co-btn" href={link.url} target="_blank" rel="noopener noreferrer">
+              <a key={link.label} className="v3-btn" href={link.url} target="_blank" rel="noopener noreferrer">
                 {link.label} <small>{link.note}</small>
               </a>
             ))}

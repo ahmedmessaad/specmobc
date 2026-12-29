@@ -55,7 +55,7 @@ The site has its own private repo, so the old repo and the live Vercel site stay
 5. Check: home, a phone, compare with add and remove, Phone Finder, search, and one old address such as
    `/brand/apple/iphone-15`, which must land on `/phones/apple-iphone-15`.
 
-Optional variables (same page, Variables tab): `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_ADS_ENABLED`, `NEXT_PUBLIC_ADSENSE_CLIENT`.
+Optional variables (same page, Variables tab): `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_ADSENSE_CLIENT`.
 Leave them out on the test site so test visits are not counted.
 
 ## 4. Before the domain moves

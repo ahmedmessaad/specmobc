@@ -10,19 +10,19 @@ import { H2, P, Bullets } from '@/app/components/company/Prose'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Terms of Use and Affiliate Disclosure',
-  description: 'The terms that govern your use of Specmob, including our affiliate disclosure, how we handle accuracy, and AI-generated content.',
+  description: 'The terms that govern your use of Specmob, including our affiliate disclosure, how we handle accuracy, and automatically written text.',
   path: ROUTES.terms,
 })
 
 const EFFECTIVE_DATE = 'August 1, 2026'
-const LAST_UPDATED = 'October 9, 2026'
-const LAST_UPDATED_ISO = '2026-10-09'
+const LAST_UPDATED = 'December 29, 2026'
+const LAST_UPDATED_ISO = '2026-12-29'
 
 const SECTIONS = [
   { id: 's1', label: '1. What Specmob is' },
   { id: 'affiliate', label: '2. Affiliate disclosure' },
   { id: 's3', label: '3. Accuracy of information' },
-  { id: 's4', label: '4. AI-generated content' },
+  { id: 's4', label: '4. Automatically written content' },
   { id: 's5', label: '5. Acceptable use' },
   { id: 's6', label: '6. Third-party links' },
   { id: 's7', label: '7. Limitation of liability' },
@@ -34,12 +34,12 @@ const SECTIONS = [
 export default function TermsPage() {
   return (
     <>
-      <JsonLd data={buildWebPage('WebPage', 'Terms of use', ROUTES.terms, 'The terms that govern your use of Specmob, including our affiliate disclosure, how we handle accuracy, and AI-generated content.', { dateModified: LAST_UPDATED_ISO })} />
+      <JsonLd data={buildWebPage('WebPage', 'Terms of use', ROUTES.terms, 'The terms that govern your use of Specmob, including our affiliate disclosure, how we handle accuracy, and automatically written text.', { dateModified: LAST_UPDATED_ISO })} />
     <CompanyShell
       current="terms"
       title="Terms of use"
       toc={SECTIONS}
-      meta={<><span>Effective {EFFECTIVE_DATE}</span><span>Last updated {LAST_UPDATED}</span></>}
+      meta={<>Effective {EFFECTIVE_DATE}. Last updated {LAST_UPDATED}.</>}
       lede={
         <p>
             Welcome to Specmob. By accessing or using {SITE_URL.replace(/^https?:\/\//, '')} (the &quot;Service&quot;), you agree to
@@ -47,36 +47,36 @@ export default function TermsPage() {
           </p>
       }
     >
-      <section className="co-section">
+      <section>
         <H2 id="s1">1. What Specmob is</H2>
-        <P>Specmob provides phone specifications, price tracking, comparisons, and recommendations to help you research and choose a phone. Specmob is an independent research and comparison tool — we are not a retailer, we do not sell phones, and we are not affiliated with any phone manufacturer unless explicitly stated.</P>
+        <P>Specmob provides phone specifications, prices, comparisons, and recommendations to help you research and choose a phone. Specmob is an independent research and comparison tool. We are not a retailer, we do not sell phones, and we are not affiliated with any phone manufacturer unless explicitly stated.</P>
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="affiliate">2. Affiliate disclosure</H2>
-        <P>Specmob participates in affiliate programs, including but not limited to Amazon Associates and the eBay Partner Network. This means when you click certain &quot;Buy,&quot; &quot;Where to Buy,&quot; or similar links and make a purchase, Specmob may earn a commission — <strong>at no additional cost to you.</strong> The price you pay is the same whether or not you came from Specmob.</P>
-        <P>Affiliate relationships do not influence our specifications data or scoring methodology. A phone&apos;s Smart Score, chipset tier, or ranking is never adjusted based on affiliate commission rates or partnership status. Specmob has no sponsored placements: nothing in a ranking or a pick is paid for.</P>
+        <P>Specmob participates in affiliate programs, such as Amazon Associates. This means when you click certain &quot;Buy,&quot; &quot;Where to Buy,&quot; or similar links and make a purchase, Specmob may earn a commission, <strong>at no additional cost to you.</strong> The price you pay is the same whether or not you came from Specmob.</P>
+        <P>Affiliate relationships do not influence our specifications data or scoring methodology. A phone&apos;s score or ranking is never adjusted based on affiliate commission rates or partnership status. Specmob has no sponsored placements: nothing in a ranking or a pick is paid for.</P>
         <P>As an Amazon Associate, Specmob earns from qualifying purchases.</P>
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="s3">3. Accuracy of information</H2>
         <p>
           Specifications and prices are aggregated from third-party and publicly available sources and are provided for informational purposes. While we make reasonable efforts to keep this data accurate and current:
         </p>
         <Bullets items={[
-          'Prices shown may not reflect the current price on the retailer\u2019s site at the time you visit — always verify the final price before purchasing.',
+          'Prices shown may not reflect the current price on the retailer\u2019s site at the time you visit. Always verify the final price before purchasing.',
           'Specifications may occasionally contain errors, particularly for newly released phones.',
           'Availability status may lag real-world stock changes.',
         ]} />
         <P>Specmob is provided &quot;as is&quot; without warranties of any kind regarding the accuracy, completeness, or timeliness of any information displayed.</P>
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="s4">4. Automatically written content</H2>
         <P>
-          Some content on Specmob — including comparison verdicts, match explanations, and trade-off
-          summaries — is written automatically by fixed rules from the underlying phone specifications and
+          Some content on Specmob, including comparison verdicts and the reasons to
+          buy or skip a phone, is written automatically by fixed rules from the underlying phone specifications and
           the filters or priorities you provide. This content is intended as a helpful summary, not
           professional advice, and may occasionally be imprecise. It does not override or change the
           underlying specification data, which is sourced separately. See{' '}
@@ -84,7 +84,7 @@ export default function TermsPage() {
         </P>
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="s5">5. Acceptable use</H2>
         <p>You agree not to:</p>
         <Bullets items={[
@@ -95,27 +95,27 @@ export default function TermsPage() {
         ]} />
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="s6">6. Third-party links</H2>
         <P>Specmob contains links to third-party retailers, review videos, and other external sites. We don&apos;t control and aren&apos;t responsible for the content, policies, or practices of any third-party site you reach through a link on Specmob.</P>
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="s7">7. Limitation of liability</H2>
         <P>To the maximum extent permitted by law, Specmob and its operator are not liable for any indirect, incidental, or consequential damages arising from your use of the Service, including purchase decisions made based on information found here. You are responsible for verifying details directly with the retailer or manufacturer before making a purchase.</P>
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="s8">8. Changes to these terms</H2>
         <P>We may update these Terms as the Service evolves. Continued use of Specmob after changes are posted means you accept the updated Terms. Material changes will update the &quot;Last updated&quot; date above.</P>
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="s9">9. Governing law</H2>
         <P>These Terms are governed by the laws of the jurisdiction in which Specmob&apos;s operator is legally established, without regard to conflict-of-law principles. Any dispute not resolved informally will be subject to the exclusive jurisdiction of the courts of that jurisdiction.</P>
       </section>
 
-      <section className="co-section">
+      <section>
         <H2 id="s10">10. Contact</H2>
         <P>
           Questions about these Terms: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or use the <Link href="/contact">Contact page</Link>. See also our <Link href="/privacy">Privacy Policy</Link>.

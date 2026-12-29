@@ -5,9 +5,7 @@ import type {
   BrandListItem, BrandCompact, RelatedResponse, BrandDetail, BrandPhonesResponse, CategoriesResponse, CategoryDetail,
   BestHubResponse, HomeResponse, CompareLandingResponse, ComparePayload, CompareByPairResponse,
   CompareVerdictResponse, RecommendResponse, FullSpecificationsResponse, PriceHistoryResponse,
-  OffersBlock, PhoneVariant, PhonePageData, SitemapSection, SlugIndexRow, ResolvedSlug,
-  TradeInRequest, TradeInResponse, FeedbackRequest, FeedbackResponse,
-} from './types'
+  OffersBlock, PhoneVariant, PhonePageData, SitemapSection, SlugIndexRow, ResolvedSlug, } from './types'
 
 export class APIError extends Error {
   constructor(
@@ -268,15 +266,6 @@ export const api = {
     stats: () => req<FilterStats>('/filters/stats', CACHE.stable),
   },
 
-  tradein: {
-    estimate: (payload: TradeInRequest, signal?: AbortSignal) =>
-      req<TradeInResponse>('/tradein/estimate', { method: 'POST', body: JSON.stringify(payload), cache: 'no-store', signal }),
-  },
-
-  feedback: {
-    submit: (payload: FeedbackRequest, signal?: AbortSignal) =>
-      req<FeedbackResponse>('/feedback', { method: 'POST', body: JSON.stringify(payload), cache: 'no-store', signal }),
-  },
 }
 
 /**

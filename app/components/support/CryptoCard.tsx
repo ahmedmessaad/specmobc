@@ -24,7 +24,7 @@ export default function CryptoCard({ entries }: { entries: CryptoAddress[] }) {
             </div>
             <button
               type="button"
-              className="co-copy"
+              className="v3-btn is-line is-small"
               data-done={copied === e.address}
               onClick={() => copy(e.address)}
               aria-label={`Copy ${e.network} address`}
@@ -35,7 +35,7 @@ export default function CryptoCard({ entries }: { entries: CryptoAddress[] }) {
           </div>
         ))}
       </div>
-      <p className="co-fine">Double-check the network before sending. USDT sent on the wrong chain cannot be recovered.</p>
+      <p className="v3-small">Double-check the network before sending. USDT sent on the wrong chain cannot be recovered.</p>
     </div>
   )
 }
