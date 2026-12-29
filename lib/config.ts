@@ -1,0 +1,49 @@
+import { NO_PRICE } from './price'
+import { MAX_COMPARE, PAIR_SEPARATOR } from './routing'
+
+export const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || 'https://specmob-api-new.onrender.com'
+).replace(/\/+$/, '')
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.specmob.com').replace(/\/+$/, '')
+export const SITE_NAME = 'Specmob'
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'contact@specmob.com'
+
+export { valueScoreColor } from './valueScore'
+export { MAX_COMPARE, PAIR_SEPARATOR } from './routing'
+
+export const PAGE_SIZE = 24
+export const BRAND_PHONES_LIMIT = 12
+export const TRENDING_LIMIT = 10
+
+export const ROUTES = {
+  home: '/',
+  brands: '/brands',
+  best: '/best',
+  methodology: '/methodology',
+  compare: '/compare',
+  pick: '/phone-finder',
+  tradein: '/tradein-estimate',
+  about: '/about',
+  contact: '/contact',
+  fund: '/fund',
+  privacy: '/privacy',
+  terms: '/terms',
+  search: (q?: string) => (q ? `/search?q=${encodeURIComponent(q)}` : '/search'),
+  brand: (brandSlug: string) => `/brands/${brandSlug}`,
+  phone: (fullSlug: string) => `/phones/${fullSlug}`,
+  category: (slug: string) => `/best/${slug}`,
+  comparePair: (...fullSlugs: string[]) =>
+    `/compare/${Array.from(new Set(fullSlugs)).sort().join(PAIR_SEPARATOR)}`,
+  tradeinFor: (phoneId: number | string) => `/tradein-estimate?phone=${phoneId}`,
+} as const
+
+export function formatPrice(price: number | null | undefined): string {
+  if (price == null) return NO_PRICE
+  return `$${Math.round(price).toLocaleString('en-US')}`
+}
+
+export function parsePairSlug(value: string): string[] {
+  return value.split(PAIR_SEPARATOR).map(s => s.trim().toLowerCase()).filter(Boolean)
+}
+
+export { GUIDE_ROUTES } from './guides/routes'
