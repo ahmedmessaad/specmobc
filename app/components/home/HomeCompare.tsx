@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import CompareSlots from '@/app/components/shared/CompareSlots'
-import SearchBox from '@/app/components/shared/SearchBox'
 import type { CardPhone } from '@/lib/catalogRow'
 import { useCompare } from '@/lib/compareStore'
 import { ROUTES } from '@/lib/config'
@@ -16,12 +15,11 @@ export default function HomeCompare({ starters }: { starters: CardPhone[] }) {
   const change = (next: CardPhone[]) => { setTouched(true); set(next) }
 
   return (
-    <section className="hm-hero">
-      <div className="v3-wrap">
+    <section className="v3-sec">
+      <div className="v3-wrap hm-hero">
         <div className="hm-say">
-          <h1 className="v3-h1">Compare phones before you buy</h1>
+          <h2 className="v3-h2">Compare phones before you buy</h2>
           <p className="v3-lead">Put up to three side by side. We tell you which one to get, and why.</p>
-          <SearchBox big placeholder="Search for a phone" />
         </div>
         <div className="hm-go">
           <CompareSlots phones={shown} onChange={change} />

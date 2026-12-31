@@ -33,6 +33,8 @@ export interface PhoneMini {
   tier: TierId | null
   tier_label?: string | null
   overall_score: number | null
+  /** Ids of later models in the same line. A phone never ranks above them. */
+  newer_ids?: number[]
   path: string
   over_budget?: boolean | null
   stage?: UpcomingStage | null
@@ -163,6 +165,8 @@ export interface PhoneCategoryRank {
 }
 
 export interface PhoneInsights {
+  buy_if?: string[]
+  skip_if?: string[]
   best_for: string[]
   not_for_if: string | null
   tags: string[]
@@ -418,8 +422,17 @@ export interface BrandDetail {
   phones_total: number
 }
 
+export interface BudgetChoice {
+  /** Null is the list without a price limit. */
+  cap: number | null
+  path: string
+  current: boolean
+}
+
 export interface CategoryListItem {
   slug: string
+  /** Set on a price-limited version of another list. */
+  parent?: string | null
   title: string
   description: string
   path: string
@@ -443,6 +456,8 @@ export interface CategoryPhone extends Phone {
   category_rank: number
   position: number
   metric?: string | null
+  /** One-sentence verdict. */
+  summary?: string | null
   breakdown?: Record<string, unknown> | null
 }
 
@@ -455,6 +470,8 @@ export interface CategoryDetail {
   shown: number
   indexable: boolean
   crowded: boolean
+  parent?: string | null
+  budgets?: BudgetChoice[]
   phones: CategoryPhone[]
   next_steps: NextStep[]
   alias_of: string | null

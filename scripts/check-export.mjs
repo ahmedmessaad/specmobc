@@ -19,7 +19,7 @@ if (files > MAX_FILES) problems.push(`${files} files, over the Workers Free limi
 
 const known = JSON.parse(await readFile('lib/known-slugs.json', 'utf8'))
 const required = [
-  'index.html', '404.html', 'phone-finder.html', 'guides.html', 'compare-view.html', 'sitemap.xml', 'robots.txt', '_headers', '_redirects',
+  'index.html', '404.html', 'phone-finder.html', 'phone-value.html', 'guides.html', 'compare-view.html', 'sitemap.xml', 'robots.txt', '_headers', '_redirects',
   ...(known.brands ?? []).map(b => `brands/${b}.html`),
   ...(known.categories ?? []).map(c => `best/${c}.html`),
 ]
@@ -31,6 +31,8 @@ for (const file of required) {
 const pages = [
   ...(known.phones ?? []).map(p => `phones/${p}.html`),
   ...(await readdir(join(OUT, 'compare'))).filter(f => f.endsWith('.html')).map(f => `compare/${f}`),
+  ...(known.categories ?? []).map(c => `best/${c}.html`),
+  ...(known.brands ?? []).map(b => `brands/${b}.html`),
 ]
 const broken = []
 for (const page of pages) {

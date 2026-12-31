@@ -76,8 +76,8 @@ export default function TermsPage() {
         <H2 id="s4">4. Automatically written content</H2>
         <P>
           Some content on Specmob, including comparison verdicts and the reasons to
-          buy or skip a phone, is written automatically by fixed rules from the underlying phone specifications and
-          the filters or priorities you provide. This content is intended as a helpful summary, not
+          buy or skip a phone, is written automatically, partly by an AI model, from the underlying phone
+          specifications. This content is intended as a helpful summary, not
           professional advice, and may occasionally be imprecise. It does not override or change the
           underlying specification data, which is sourced separately. See{' '}
           <Link href="/methodology">How we score</Link> for more detail.

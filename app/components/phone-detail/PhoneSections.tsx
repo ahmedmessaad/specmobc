@@ -4,11 +4,9 @@ import { Check, ChevronDown, X } from 'lucide-react'
 import { ROUTES } from '@/lib/config'
 import { trackNextStep } from '@/lib/events'
 import { formatUsd } from '@/lib/price'
-import { promisedUpdates, sheetValue, type FitPoint } from '@/lib/phoneFit'
-import { releaseLabel } from '@/lib/phoneCopy'
+import type { FitPoint } from '@/lib/phoneFit'
 import { tintsFor, type Tint } from '@/lib/tints'
 import type { ComparePair, Phone, PhoneDetail } from '@/lib/types'
-import type { FullSpecs } from './PhoneSpecs'
 
 export function PhotoTile({ phone, color, first }: { phone: Pick<Phone, 'main_image_url'>; color: string; first?: boolean }) {
   return (
@@ -32,15 +30,15 @@ function Points({ items, good }: { items: FitPoint[]; good: boolean }) {
   )
 }
 
-export function ShouldYouBuy({ name, yes, no, pale }: { name: string; yes: FitPoint[]; no: FitPoint[]; pale: string }) {
+export function ShouldYouBuy({ name, yes, no, pale, written }: { name: string; yes: FitPoint[]; no: FitPoint[]; pale: string; written: boolean }) {
   if (!yes.length && !no.length) return null
   return (
     <section className="v3-sec pg-first" id="why">
       <div className="v3-wrap">
         <h2 className="v3-h2">Should you buy the {name}?</h2>
         <div className="pg-yn">
-          {yes.length > 0 && <div style={{ background: pale }}><h3>Yes, if you</h3><Points items={yes} good /></div>}
-          {no.length > 0 && <div><h3>No, if you</h3><Points items={no} good={false} /></div>}
+          {yes.length > 0 && <div style={{ background: pale }}><h3>{written ? 'Buy it if' : 'Yes, if you'}</h3><Points items={yes} good /></div>}
+          {no.length > 0 && <div><h3>{written ? 'Skip it if' : 'No, if you'}</h3><Points items={no} good={false} /></div>}
         </div>
       </div>
     </section>
@@ -51,39 +49,21 @@ const MARKS = [
   ['display_score', 'Screen'], ['camera_score', 'Camera'], ['performance_score', 'Speed'], ['battery_score', 'Battery'], ['build_score', 'Build'],
 ] as const
 
-export function GoodAt({ phone, specs, tint }: { phone: PhoneDetail; specs: FullSpecs; tint: Tint }) {
+/** The five part scores. The facts behind them are in the spec sheet that follows. */
+export function Scores({ phone, tint }: { phone: PhoneDetail; tint: Tint }) {
   const marks = MARKS.flatMap(([key, label]) => (phone[key] != null ? [{ label, score: phone[key] as number }] : []))
     .sort((a, b) => b.score - a.score)
-  const updates = promisedUpdates(specs)
-  const released = releaseLabel(phone)
-  const life = sheetValue(specs, 'EU energy label', 'Battery life')
-  const capacity = sheetValue(specs, 'Battery', 'Capacity')
-  const cameras = [phone.ultrawide_mp && `${phone.ultrawide_mp} MP ultrawide`, phone.optical_zoom_x && `${phone.optical_zoom_x}x zoom`, phone.selfie_mp && `${phone.selfie_mp} MP selfie`].filter(Boolean)
-
-  const facts = [
-    phone.screen_size && ['Screen', `${phone.screen_size} in${phone.refresh_rate_hz ? `, ${phone.refresh_rate_hz} Hz` : ''}`, phone.weight_g ? `The phone weighs ${phone.weight_g} g` : ''],
-    life ? ['Battery', life, `Per charge, on the EU label${capacity ? `. ${capacity}` : ''}`] : capacity && ['Battery', capacity, ''],
-    phone.main_camera_mp && ['Cameras', `${phone.main_camera_mp} MP main`, cameras.join(', ')],
-    phone.fast_charging_w && ['Charging', `${phone.fast_charging_w} W wired`, phone.wireless_charging_w ? `${phone.wireless_charging_w} W wireless` : ''],
-    phone.water_resistance && ['Water and dust', phone.water_resistance, ''],
-    updates != null ? ['Updates', `${updates} promised`, released ? `Released in ${released}` : ''] : released && ['Released', released, ''],
-  ].filter(Boolean) as [string, string, string][]
-
-  if (!marks.length && !facts.length) return null
+  if (!marks.length) return null
   return (
     <section className="v3-sec">
       <div className="v3-wrap">
-        <h2 className="v3-h2">What is it good at?</h2>
-        {marks.length > 0 && (
-          <ul className="pg-marks" style={{ gridTemplateColumns: `repeat(${marks.length}, minmax(0, 1fr))` }}>
-            {marks.map(m => (
-              <li key={m.label} style={{ background: tint.pale, height: `calc(${m.score} * var(--unit))` }}><b>{m.score.toFixed(1)}</b><span>{m.label}</span></li>
-            ))}
-          </ul>
-        )}
-        <dl className="pg-facts">
-          {facts.map(([label, value, note]) => <div key={label}><dt>{label}</dt><dd>{value}</dd>{note && <dd>{note}</dd>}</div>)}
-        </dl>
+        <h2 className="v3-h2">Scores out of 10</h2>
+        <ul className="pg-marks" style={{ gridTemplateColumns: `repeat(${marks.length}, minmax(0, 1fr))` }}>
+          {marks.map(m => (
+            <li key={m.label} style={{ background: tint.pale, height: `calc(${m.score} * var(--unit))` }}><b>{m.score.toFixed(1)}</b><span>{m.label}</span></li>
+          ))}
+        </ul>
+        <p className="v3-small pg-how"><Link href={ROUTES.methodology} prefetch={false}>How we score</Link></p>
       </div>
     </section>
   )
@@ -117,9 +97,9 @@ export function Rivals({ phone, rivals, pairs }: { phone: PhoneDetail; rivals: P
               <tr>
                 <td className="v3-only-d" />
                 {all.map((p, i) => (
-                  <th key={p.id} scope="col" style={{ background: tints[i].tile }}>
+                  <th key={p.id} scope="col" style={{ background: i ? tints[i].tile : 'var(--surface)' }}>
                     <PhotoTile phone={p} color="transparent" />
-                    {i ? <Link href={p.path}>{p.display_name}</Link> : p.display_name}
+                    {i ? <Link href={p.path}>{p.display_name}</Link> : <>{p.display_name}<small>This phone</small></>}
                   </th>
                 ))}
               </tr>
@@ -138,7 +118,7 @@ export function Rivals({ phone, rivals, pairs }: { phone: PhoneDetail; rivals: P
                     <th className="v3-only-d" scope="row">{label}</th>
                     {values.map((v, i) => {
                       const wins = single && v === top
-                      return <td key={all[i].id} style={wins ? { background: tints[i].tile, fontWeight: 700 } : undefined}>{v == null ? 'Not known' : row.show(v)}{wins && <span className="sr-only"> (best)</span>}</td>
+                      return <td key={all[i].id} style={wins ? { background: i ? tints[i].tile : undefined, fontWeight: 700 } : undefined}>{v == null ? 'Not known' : row.show(v)}{wins && <Check size={17} strokeWidth={2.8} aria-label="Best" />}</td>
                     })}
                   </tr>
                 </tbody>
@@ -245,6 +225,7 @@ export function WhereNext({ phone, similar }: { phone: PhoneDetail; similar: Pho
             ))}
             <li><Link prefetch={false} href={phone.brand_path} onClick={track(phone.brand_path)}><span><b>All {phone.brand} phones</b></span></Link></li>
             <li><Link prefetch={false} href={ROUTES.pick} onClick={track(ROUTES.pick)}><span><b>Phone Finder</b>Set a budget and see the best phones</span></Link></li>
+            <li><Link prefetch={false} href={`${ROUTES.value}?phone=${phone.full_slug}`} onClick={track(ROUTES.value)}><span><b>Phone Value</b>What a used {phone.name} is worth</span></Link></li>
           </ul>
         </div>
       </div>

@@ -10,7 +10,6 @@ import type { CatalogPhone } from '@/lib/catalogRow'
 import { ROUTES } from '@/lib/config'
 import { resolveSearchIntent } from '@/lib/searchIntent'
 import { tintsFor } from '@/lib/tints'
-import CompareButton from './CompareButton'
 import PhotoTile from './PhotoTile'
 
 interface Props {
@@ -103,7 +102,7 @@ export default function SearchBox({ big, placeholder = 'Search phones', inputRef
                 <li key={p.id}>
                   {onPick
                     ? <button type="button" data-hit onClick={() => pick(p)}>{inside}</button>
-                    : <><Link data-hit href={p.path} prefetch={false} onClick={() => { analytics.searchSelect(term, p); finish() }}>{inside}</Link><CompareButton phone={p} className="v3-btn is-line is-small" /></>}
+                    : <Link data-hit href={p.path} prefetch={false} onClick={() => { analytics.searchSelect(term, p); finish() }}>{inside}</Link>}
                 </li>
               )
             })}

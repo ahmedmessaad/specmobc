@@ -19,7 +19,7 @@ export const cameraByUse: Guide = {
     { t: 'h2', id: 'how', text: `How Specmob scores cameras` },
     {
       t: 'p',
-      text: `Specmob’s camera ranking is built from listed hardware, never from main-sensor megapixels. The score weighs the main camera’s light gathering (sensor size relative to aperture) and stabilisation most, then the telephoto lens, video features, the ultrawide and the selfie camera. The weights are 40, 25, 15, 12 and 8 per cent, and the result is blended with an AI-rated camera score. [How we score](/methodology) shows the full method.`,
+      text: `Specmob’s camera ranking is built from listed hardware. An AI model rates it with a fixed rubric that weighs the main camera’s light gathering (sensor size and aperture) most, then stabilisation, the telephoto lens, video features, the ultrawide and the selfie camera. A high megapixel number alone earns nothing. [How we score](/methodology) shows the full method.`,
     },
     {
       t: 'p',

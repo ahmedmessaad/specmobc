@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import PhoneDetailClient from '@/app/components/phone-detail/PhoneDetailClient'
 import PhoneGuides from '@/app/components/phone-detail/PhoneGuides'
 import JsonLd from '@/app/components/JsonLd'
+import { getCatalog } from '@/lib/catalogServer'
 import { getPhonePage } from '@/lib/phone-page'
 import { decodeSlug } from '@/lib/routing'
 import { buildMetadata, firstSentence, ogImageUrl } from '@/lib/seo'
@@ -20,7 +21,7 @@ interface PageProps {
 }
 
 function phoneDescription(phone: PhoneDetail): string {
-  const sentence = firstSentence(phone.analysis?.reasoning)
+  const sentence = firstSentence(phone.insights.summary ?? phone.analysis?.reasoning)
   if (phone.overall_score != null && sentence) {
     return `${phone.display_name}: Smart Score ${phone.overall_score.toFixed(1)}/10. ${sentence}`
   }
@@ -106,6 +107,7 @@ export default async function PhoneDetailPage({ params }: PageProps) {
   if (phone.path !== path) permanentRedirect(phone.path)
 
   const faq = buildPhoneFaq(phone, related.similar, full_specifications)
+  const later = phone.newer_ids?.length ? (await getCatalog()).find(p => phone.newer_ids?.includes(p.id)) : undefined
 
   return (
     <>
@@ -127,6 +129,7 @@ export default async function PhoneDetailPage({ params }: PageProps) {
         fullSpecs={full_specifications}
         faq={faq}
         guides={<PhoneGuides phone={phone} />}
+        newer={later ? { display_name: later.display_name, path: later.path } : null}
       />
     </>
   )

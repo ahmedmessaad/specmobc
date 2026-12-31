@@ -55,9 +55,11 @@ export default function Navbar() {
           {LINKS.map(l => <Link key={l.href} href={l.href} aria-current={current(l.href)}>{l.label}</Link>)}
         </nav>
         <div className="nb-search"><SearchBox inputRef={input} onDone={() => setOpen(null)} /></div>
-        <Link href={compareHref} className="nb-tray" aria-label={`Compare: ${count} of ${MAX_COMPARE} phones chosen`}>
-          <span>To compare</span><i>{count}/{MAX_COMPARE}</i>
-        </Link>
+        {count > 0 && (
+          <Link href={compareHref} className="nb-tray" aria-label={`Compare: ${count} of ${MAX_COMPARE} phones chosen`}>
+            <span>To compare</span><i>{count}/{MAX_COMPARE}</i>
+          </Link>
+        )}
         <button type="button" className="nb-icon" aria-label="Search" aria-expanded={open === 'search'} onClick={() => toggle('search')}><Search size={24} strokeWidth={2.2} aria-hidden="true" /></button>
         <button type="button" className="nb-icon" aria-label="Menu" aria-expanded={open === 'menu'} onClick={() => toggle('menu')}>{open === 'menu' ? <X size={26} strokeWidth={2.2} aria-hidden="true" /> : <Menu size={26} strokeWidth={2.2} aria-hidden="true" />}</button>
       </div>

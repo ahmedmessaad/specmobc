@@ -45,14 +45,18 @@ export default function FundPage() {
       }
     >
       <Section id="cost" title="Monthly running cost">
-        <div className="co-meter">
-          <span>Covered each month</span>
-          <strong className="num">${MONTHLY_RAISED_USD.toFixed(2)} <span>of ${MONTHLY_GOAL_USD.toFixed(2)}</span></strong>
-        </div>
-        <div className="co-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Share of monthly cost covered">
-          <div style={{ width: `${pct}%` }} />
-        </div>
-        <p className="v3-small">Updated manually, not a live counter. Figures reflect actual hosting bills.</p>
+        {MONTHLY_RAISED_USD > 0 && (
+          <>
+            <div className="co-meter">
+              <span>Covered each month</span>
+              <strong className="num">${MONTHLY_RAISED_USD.toFixed(2)} <span>of ${MONTHLY_GOAL_USD.toFixed(2)}</span></strong>
+            </div>
+            <div className="co-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Share of monthly cost covered">
+              <div style={{ width: `${pct}%` }} />
+            </div>
+            <p className="v3-small">Updated manually, not a live counter. Figures reflect actual hosting bills.</p>
+          </>
+        )}
 
         <H3>Where it goes</H3>
         <Rows>

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Check, X } from 'lucide-react'
 import BuyButton from '@/app/components/shared/BuyButton'
 import CompareButton from '@/app/components/shared/CompareButton'
 import PhotoTile from '@/app/components/shared/PhotoTile'
@@ -21,6 +20,16 @@ const SORTS: { id: string; label: string; get?: (p: CategoryPhone) => number | n
   { id: 'speed', label: 'Speed', get: p => p.performance_score },
   { id: 'light', label: 'Lightest', get: p => p.weight_g, low: true },
 ]
+
+/** The number each list is ordered by is the one shown large. */
+function headline(slug: string, p: CategoryPhone): { value: string; label: string } | null {
+  if (slug.startsWith('fast-charging')) return p.fast_charging_w ? { value: `${p.fast_charging_w} W`, label: 'wired charging' } : null
+  const part = slug.startsWith('camera') ? { score: p.camera_score, label: 'for camera' }
+    : slug.startsWith('battery') ? { score: p.battery_score, label: 'for battery' }
+      : slug.startsWith('gaming') ? { score: p.performance_score, label: 'for speed' }
+        : { score: p.overall_score, label: 'out of 10' }
+  return part.score != null ? { value: part.score.toFixed(1), label: part.label } : null
+}
 
 export default function BestList({ slug, path, phones, buy }: { slug: string; path: string; phones: CategoryPhone[]; buy: Record<number, BuyOfferInfo | undefined> }) {
   const [sort, setSort] = useState('list')
@@ -42,14 +51,14 @@ export default function BestList({ slug, path, phones, buy }: { slug: string; pa
 
   return (
     <>
-      <div className="v3-chips" role="group" aria-label="What matters most?">
-        <span>What matters most?</span>
+      <div className="v3-chips" role="group" aria-label="Sort by">
+        <span>Sort by</span>
         {SORTS.map(s => <button key={s.id} type="button" className="v3-chip" aria-pressed={sort === s.id} onClick={() => setSort(s.id)}>{s.label}</button>)}
       </div>
       <ol className="bl">
         {rows.map(({ phone, rank }, i) => {
-          const words = strongAndWeak({ camera: phone.camera_score, speed: phone.performance_score, battery: phone.battery_score, screen: phone.display_score, build: phone.build_score })
-          const good = phone.reason ?? words.good
+          const top = headline(slug, phone)
+          const summary = phone.summary ?? strongAndWeak({ camera: phone.camera_score, speed: phone.performance_score, battery: phone.battery_score, screen: phone.display_score, build: phone.build_score }).good
           const facts = [
             ['Camera', phone.camera_score?.toFixed(1)], ['Battery', phone.battery_score?.toFixed(1)], ['Speed', phone.performance_score?.toFixed(1)],
             ['Weight', phone.weight_g ? `${phone.weight_g} g` : null],
@@ -60,20 +69,19 @@ export default function BestList({ slug, path, phones, buy }: { slug: string; pa
               <div className="bl-name">
                 <p className="bl-rank">Number {rank}</p>
                 <h2><Link href={phone.path}>{phone.display_name}</Link></h2>
-                {phone.overall_score != null && <p className="bl-score"><span className="v3-score">{phone.overall_score.toFixed(1)}</span>out of 10</p>}
+                {top && <p className="bl-score"><span className="v3-score">{top.value}</span>{top.label}</p>}
               </div>
               <div className="bl-why">
-                <ul className="v3-points">
-                  {good && <li><Check size={22} strokeWidth={2.4} aria-hidden="true" /><span>{good}</span></li>}
-                  {words.bad && <li><X size={22} strokeWidth={2.4} aria-hidden="true" /><span>{words.bad}</span></li>}
-                </ul>
+                {summary && <p>{summary}</p>}
                 <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
               </div>
               <div className="bl-act">
-                <Price usd={phone.price_usd} />
-                {phone.price_basis === 'placeholder' && <p className="v3-small">Reference price</p>}
+                <div>
+                  <Price usd={phone.price_usd} />
+                  {phone.price_basis === 'placeholder' && <p className="v3-small">Reference price</p>}
+                </div>
                 <BuyButton phone={phone} buy={buy[phone.id]} location="category_rank" />
-                <CompareButton phone={phone} />
+                <CompareButton phone={phone} className="v3-quiet" />
               </div>
             </li>
           )

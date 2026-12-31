@@ -7,7 +7,7 @@ const base = SITE_URL.replace(/\/$/, '')
 const section = (name: SitemapSection['section']) => async (): Promise<U[]> => (await collect(name)).map(entryToUrl(base))
 
 const PAGES = [
-  ROUTES.home, ROUTES.pick, ROUTES.best, ROUTES.compare, ROUTES.brands,
+  ROUTES.home, ROUTES.pick, ROUTES.value, ROUTES.best, ROUTES.compare, ROUTES.brands,
   ROUTES.methodology, ROUTES.about, ROUTES.contact, ROUTES.fund, ROUTES.privacy, ROUTES.terms,
 ]
 

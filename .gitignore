@@ -6,3 +6,4 @@ out/
 .env*
 *.tsbuildinfo
 lib/known-slugs.json
+lib/known-lists.json

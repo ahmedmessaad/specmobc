@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import Footer from '@/app/components/Footer'
 import Navbar from '@/app/components/Navbar'
@@ -20,7 +20,7 @@ import { localStoreSearch, storeFor } from '@/lib/stores'
 import { tintsFor } from '@/lib/tints'
 import type { ComparePair, Phone, PhoneDetail, PhoneOffer } from '@/lib/types'
 import PhoneGallery, { galleryUrls } from './PhoneGallery'
-import { GoodAt, PhotoTile, Questions, Rivals, ShouldYouBuy, SpecSheet, WhereNext, longDate } from './PhoneSections'
+import { PhotoTile, Questions, Rivals, Scores, ShouldYouBuy, SpecSheet, WhereNext, longDate } from './PhoneSections'
 import { formatStorage, sortedSpecGroups, type FullSpecs } from './PhoneSpecs'
 import StoreLinks, { amazonStoreOffers } from './StoreLinks'
 import { PHONE_CSS } from './phoneStyles'
@@ -32,13 +32,11 @@ interface Props {
   fullSpecs: FullSpecs
   faq: FaqItem[]
   guides: ReactNode
+  /** The later model in the same line, when we have it. */
+  newer: { display_name: string; path: string } | null
 }
 
-function listOf(items: string[]): string {
-  return items.length < 2 ? items[0] ?? '' : `${items.slice(0, -1).join(', ')}, plus ${items[items.length - 1]}`
-}
-
-export default function PhoneDetailClient({ phone, similar, compareWith, fullSpecs, faq, guides }: Props) {
+export default function PhoneDetailClient({ phone, similar, compareWith, fullSpecs, faq, guides, newer }: Props) {
   const { region, rates } = useRegion()
   const compare = useCompare()
 
@@ -46,6 +44,16 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
   const [variantId, setVariantId] = useState<number | null>((phone.variants.find(v => v.is_default) ?? phone.variants[0])?.id ?? null)
   const [galleryOpen, setGalleryOpen] = useState(false)
   const [shared, setShared] = useState<'copied' | 'failed' | null>(null)
+  const [passed, setPassed] = useState(false)
+  const cta = useRef<HTMLDivElement>(null)
+
+  // On a phone the store button follows the reader once the main one has scrolled away.
+  useEffect(() => {
+    if (!cta.current) return
+    const watch = new IntersectionObserver(([e]) => setPassed(!e.isIntersecting && e.boundingClientRect.top < 0))
+    watch.observe(cta.current)
+    return () => watch.disconnect()
+  }, [])
 
   useEffect(() => {
     if (isLikelyBot()) return
@@ -86,10 +94,9 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
   const usd = variant?.price_usd ?? (!variant || variant.is_default ? phone.price_usd : null)
   const isReference = variant?.price_usd == null && phone.price_basis === 'placeholder'
   const checkedAt = ownPrice ? main?.offer.price_checked_at : isReference ? null : phone.price_updated_at
-  const price = formatLocal(ownPrice) ?? (usd != null ? formatUsd(usd) : 'See store')
   const local = ownPrice ? approxPrice(ownPrice.amount, region, rates, ownPrice.currency) : approxPrice(usd, region, rates)
+  const price = local ?? formatLocal(ownPrice) ?? (usd != null ? formatUsd(usd) : 'See store')
   const priceNote = [
-    local,
     !ownPrice && usd == null ? 'No price saved for this size' : isReference && !ownPrice ? 'Reference price' : checkedAt ? `Checked ${longDate(checkedAt)}` : null,
   ].filter(Boolean).join(' · ')
 
@@ -115,11 +122,14 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
     if (result === 'copied' || (result === 'failed' && !navigator.share)) setShared(result)
   }
 
-  const { best_for: bestFor, not_for_if: notFor } = phone.insights
-  const lead = phone.analysis?.reasoning?.trim()
-    || [bestFor.length > 0 && `Buy it if you want ${listOf(bestFor)}.`, notFor && `Skip it if ${notFor}.`].filter(Boolean).join(' ')
+  const lead = phone.insights.summary?.trim() || phone.analysis?.reasoning?.trim()
   const score = phone.overall_score
-  const hasFit = fit.yes.length + fit.no.length > 0
+  // The written reasons come first; the ones worked out from the specs are the fallback.
+  const written = (phone.insights.buy_if?.length ?? 0) + (phone.insights.skip_if?.length ?? 0) > 0
+  const plain = (items: string[] | undefined) => (items ?? []).map(text => ({ lead: '', text }))
+  const yes = written ? plain(phone.insights.buy_if) : fit.yes
+  const no = written ? plain(phone.insights.skip_if) : fit.no
+  const hasFit = yes.length + no.length > 0
 
   return (
     <div className="v3 pg">
@@ -153,6 +163,7 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
               </div>
 
               {lead && <p className="v3-lead">{lead}</p>}
+              {newer && <p className="pg-newer">There is a newer model: <Link href={newer.path} prefetch={false}>{newer.display_name}</Link></p>}
 
               <div className="pg-price">
                 <p><b>{price}</b>{priceNote && <span className="v3-small">{priceNote}</span>}</p>
@@ -167,7 +178,8 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
                 )}
               </div>
 
-              <div className={`pg-cta${buy ? '' : ' is-single'}`}>
+              {!buy && <p className="pg-nolink">We have no store link for this phone yet.</p>}
+              <div ref={cta} className={`pg-cta${buy ? '' : ' is-single'}`}>
                 {buyLink('v3-btn', search ? `Find on ${search.host}` : <>Check price<span className="v3-only-d">on {main?.host}</span></>, 'detail_primary')}
                 <button type="button" className="v3-btn is-line" aria-pressed={inCompare} disabled={compareFull} onClick={() => (inCompare ? compare.remove(phone.id) : compare.add(phone))}>{inCompare ? 'Added to compare' : 'Add to compare'}</button>
               </div>
@@ -186,22 +198,28 @@ export default function PhoneDetailClient({ phone, similar, compareWith, fullSpe
 
           <nav className="pg-jump" aria-label="On this page">
             {hasFit && <a href="#why">Why buy it</a>}
-            {rivals.length > 0 && <a href="#versus">Compare</a>}
             {groups.length > 0 && <a href="#specs">Specs</a>}
+            {rivals.length > 0 && <a href="#versus">Compare</a>}
             {faq.length >= 3 && <a href="#ask">Questions</a>}
           </nav>
         </div>
 
-        <ShouldYouBuy name={phone.name} yes={fit.yes} no={fit.no} pale={tint.pale} />
-        <GoodAt phone={phone} specs={fullSpecs} tint={tint} />
-        <Rivals phone={phone} rivals={rivals} pairs={pairs} />
+        <ShouldYouBuy name={phone.name} yes={yes} no={no} pale={tint.pale} written={written} />
+        <Scores phone={phone} tint={tint} />
         <SpecSheet name={phone.display_name} groups={groups} />
+        <Rivals phone={phone} rivals={rivals} pairs={pairs} />
         <Questions name={phone.name} items={faq} updatedAt={phone.updated_at} />
         <WhereNext phone={phone} similar={similar} />
         {guides}
       </main>
 
       <Footer />
+      {buy && passed && (
+        <div className="pg-bar">
+          <p><b>{phone.display_name}</b><span>{price}</span></p>
+          {buyLink('v3-btn', search ? 'Find' : 'Check price', 'detail_bar')}
+        </div>
+      )}
       <style>{PHONE_CSS}</style>
     </div>
   )

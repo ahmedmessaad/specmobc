@@ -21,6 +21,7 @@ export const ROUTES = {
   methodology: '/methodology',
   compare: '/compare',
   pick: '/phone-finder',
+  value: '/phone-value',
   about: '/about',
   contact: '/contact',
   fund: '/fund',

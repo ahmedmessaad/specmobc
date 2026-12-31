@@ -31,10 +31,10 @@ const COPY: Record<string, CategoryCopy> = {
     qualifier: 'Wired charging of 45W or more.',
   },
   'lightweight-phones': {
-    lead: 'Lightest smartphones',
-    topic: 'lightest smartphone',
-    basis: 'weight',
-    qualifier: 'Phones up to 180 g, in 5 g steps.',
+    lead: 'Best lightweight phones',
+    topic: 'best lightweight phone',
+    basis: 'overall score',
+    qualifier: 'Only phones that weigh 180 g or less.',
   },
   'compact-phones': {
     lead: 'Best compact phones',
@@ -68,6 +68,11 @@ const COPY: Record<string, CategoryCopy> = {
     topic: 'best phone under $700',
     basis: 'overall score',
   },
+  'phones-under-1000': {
+    lead: 'Best phones under $1,000',
+    topic: 'best phone under $1,000',
+    basis: 'overall score',
+  },
 }
 
 const DESCRIPTION_BUDGET = 158
@@ -79,8 +84,16 @@ export const topN = (data: CategoryDetail): number => Math.min(LIST_SIZE, data.p
 const firstFit = (candidates: string[], budget: number): string =>
   candidates.find(c => c.length <= budget) ?? candidates[candidates.length - 1]
 
-const copyFor = (data: CategoryDetail): CategoryCopy =>
-  COPY[data.slug] ?? { lead: data.title, topic: '', basis: 'our scoring' }
+/** A price-limited list reads like the list it comes from, with the limit added. */
+function copyFor(data: CategoryDetail): CategoryCopy {
+  const own = COPY[data.slug]
+  if (own) return own
+  const from = data.parent ? COPY[data.parent] : undefined
+  const cap = Number(data.slug.match(/-under-(\d+)$/)?.[1])
+  if (!from || !cap) return { lead: data.title, topic: '', basis: 'our scoring' }
+  const limit = `under $${cap.toLocaleString('en-US')}`
+  return { ...from, lead: `${from.lead} ${limit}`, topic: `${from.topic} ${limit}` }
+}
 
 /** Only a short figure, such as "159 g", fits inside a sentence. */
 const labelled = (p: CategoryPhone): string =>

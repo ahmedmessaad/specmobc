@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 const API = (process.env.NEXT_PUBLIC_API_URL || 'https://specmob-api-new.onrender.com').replace(/\/+$/, '')
 const OUT = fileURLToPath(new URL('../lib/known-slugs.json', import.meta.url))
+const LISTS = fileURLToPath(new URL('../lib/known-lists.json', import.meta.url))
 const FETCH_CACHE = fileURLToPath(new URL('../.next/cache/fetch-cache', import.meta.url))
 const MIN_PHONES = Number(process.env.MIN_PHONES || 600)
 const headers = process.env.INTERNAL_API_KEY ? { 'X-Internal-Key': process.env.INTERNAL_API_KEY } : {}
@@ -74,6 +75,8 @@ if (!data.brands.length || !data.categories.length) fail('brand or category list
 await get(`/phones/page/${encodeURIComponent(data.phones[0])}`)
 
 await writeFile(OUT, JSON.stringify(data) + '\n')
+// The search box needs only the list names, not the whole file.
+await writeFile(LISTS, JSON.stringify(data.categories) + '\n')
 console.log(
   `[known-slugs] ${data.phones.length} phones, ${data.compareParts.length} compare parts, ` +
   `${data.brands.length} brands, ${data.categories.length} categories, ${moved.redirects.length} redirects`,

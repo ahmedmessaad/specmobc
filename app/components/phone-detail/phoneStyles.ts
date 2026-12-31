@@ -25,6 +25,12 @@ export const PHONE_CSS = `
 .pg-thumbs .v3-tile { flex: 1 1 0; min-width: 0; max-width: 110px; height: 88px; padding: 7px; border: 2px solid transparent; }
 .pg-thumbs .v3-tile[aria-pressed="true"] { border-color: var(--text-1); }
 
+.pg-newer { font-weight: 600; }
+.pg-newer a { text-decoration: underline; text-underline-offset: 3px; }
+.pg-nolink { font-weight: 600; }
+.pg-how { margin-top: 12px; }
+.pg-bar { display: none; }
+
 .pg-jump { display: flex; gap: 28px; margin-top: 40px; border-block: 1px solid var(--border); }
 .pg-jump a { display: flex; align-items: center; min-height: 56px; font-weight: 600; }
 .pg-jump a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -49,6 +55,8 @@ export const PHONE_CSS = `
 .pg-vs thead .v3-tile { height: 120px; margin-bottom: 12px; }
 .pg-vs thead a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .pg-vs tbody td { padding: 13px 16px; background: var(--surface); border-radius: 14px; border: 4px solid var(--bg); border-width: 0 4px; background-clip: padding-box; }
+.pg-vs thead small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.pg-vs tbody td svg { display: inline-block; margin-left: 6px; vertical-align: -2px; }
 .pg-vs tbody th { font-weight: 500; text-align: left; color: var(--text-2); }
 .pg-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 
@@ -97,6 +105,11 @@ export const PHONE_CSS = `
   .pg-vs tbody td { padding: 10px 10px; border-width: 0 2px; border-radius: 11px; font-size: 15px; }
   .pg-links { display: grid; }
   .pg-next { gap: 56px; }
+  .pg { padding-bottom: 76px; }
+  .pg-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 10px var(--page-px) calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: #fff; }
+  .pg-bar p { flex: 1; min-width: 0; display: grid; line-height: 1.25; font-size: 15px; }
+  .pg-bar b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg-bar .v3-btn { flex: none; min-height: 48px; padding: 0 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .v3-fold summary svg { transition: none; } }
 `

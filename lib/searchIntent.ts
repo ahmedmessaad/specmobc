@@ -1,8 +1,14 @@
 import { ROUTES } from '@/lib/config'
+import type { PriorityId } from '@/lib/finder'
+import { nearest } from '@/lib/fuzzy'
+import lists from './known-lists.json'
 
 export interface SearchIntent {
   label: string
   href: string
+  /** Set for price searches, so results can be shown on the spot. */
+  budget?: number
+  priority?: PriorityId
 }
 
 interface Topic {
@@ -25,17 +31,22 @@ const TOPICS: Topic[] = [
   { slug: 'compact-phones', pick: 'compact', name: 'compact', re: /\b(compact|smallest|small|mini)\b/ },
 ]
 
-/** Budgets that already have a dedicated ranking page. */
-const BUDGET_PAGES = new Set([300, 500, 700])
+/** The lists that are published right now. */
+const LISTS = new Set(lists as string[])
+
+const KEYWORDS = ['camera', 'cameras', 'battery', 'gaming', 'charging', 'lightweight', 'foldable', 'compact', 'under', 'below', 'phones', 'cheap', 'budget']
+
+/** Fixes a one-letter slip in the words that decide the intent, so "camra undr 500" still works. */
+const fix = (q: string) => q.split(/\s+/).map(w => (w.length >= 4 ? nearest(w, KEYWORDS) ?? w : w)).join(' ')
 
 /** Words that signal "I want a recommendation", so plain model searches are never hijacked. */
 const RANKING_WORDS = /\b(best|top|good|great|cheap|cheapest|budget|under|below|less than|up to|max)\b/
 
-const BUDGET_RE = /(?:under|below|less than|up to|max|budget(?: of)?|<)\s*\$?\s*(\d{2,4})\b|\$\s*(\d{2,4})\b/
+const BUDGET_RE = /(?:under|below|less than|up to|max|budget(?: of)?|<)\s*\$?\s*(\d{1,2},?\d{3}|\d{2,3})\b|\$\s*(\d{1,2},?\d{3}|\d{2,3})\b/
 
 function parseBudget(q: string): number | null {
   const m = q.match(BUDGET_RE)
-  const n = m ? Number(m[1] ?? m[2]) : NaN
+  const n = m ? Number((m[1] ?? m[2]).replace(',', '')) : NaN
   return Number.isFinite(n) && n >= 50 ? n : null
 }
 
@@ -52,8 +63,9 @@ function withParams(path: string, params: Record<string, string | number>): stri
  * nowhere else. Adjust them if the Phone Finder reads different ones.
  */
 export function resolveSearchIntent(raw: string): SearchIntent | null {
-  const q = raw.trim().toLowerCase()
-  if (q.length < 4) return null
+  const typed = raw.trim().toLowerCase()
+  if (typed.length < 4) return null
+  const q = fix(typed)
 
   if (/^compare\b/.test(q) && !RANKING_WORDS.test(q)) {
     return { label: 'Compare phones', href: '/compare' }
@@ -65,18 +77,15 @@ export function resolveSearchIntent(raw: string): SearchIntent | null {
 
   if (!wantsRanking && budget === null) return null
 
-  if (topic && budget !== null) {
-    return {
-      label: `Best ${topic.name} phones under $${budget}`,
-      href: withParams(ROUTES.pick, { budget, priority: topic.pick }),
-    }
-  }
-
   if (budget !== null) {
-    if (BUDGET_PAGES.has(budget)) {
-      return { label: `Phones under $${budget}`, href: ROUTES.category(`phones-under-${budget}`) }
+    const priority = (topic?.pick === 'gaming' ? 'performance' : topic?.pick) as PriorityId | undefined
+    const slug = `${topic ? topic.slug : 'phones'}-under-${budget}`
+    return {
+      label: `Best ${topic ? `${topic.name} ` : ''}phones under $${budget.toLocaleString('en-US')}`,
+      href: LISTS.has(slug) ? ROUTES.category(slug) : withParams(ROUTES.pick, topic ? { budget, priority: topic.pick } : { budget }),
+      budget,
+      priority,
     }
-    return { label: `Best phones under $${budget}`, href: withParams(ROUTES.pick, { budget }) }
   }
 
   if (topic) {

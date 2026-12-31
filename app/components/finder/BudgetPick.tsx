@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import BudgetSlider, { budgetText } from '@/app/components/shared/BudgetSlider'
-import CompareButton from '@/app/components/shared/CompareButton'
 import PhotoTile from '@/app/components/shared/PhotoTile'
 import Price from '@/app/components/shared/Price'
 import { loadCatalog } from '@/lib/catalog'
@@ -40,7 +39,7 @@ export default function BudgetPick({ first }: { first: CatalogPhone }) {
             <h3><Link href={phone.path}>{phone.display_name}</Link></h3>
             <p className="bp-num">{phone.overall_score != null && <span className="v3-score">{phone.overall_score.toFixed(1)}</span>}<Price usd={phone.price_usd} /></p>
             {good && <p>{good}</p>}
-            <div className="bp-act"><Link href={phone.path} className="v3-btn">See the phone</Link><CompareButton phone={phone} /></div>
+            <div className="bp-act"><Link href={phone.path} className="v3-btn">See the phone</Link></div>
           </div>
         </div>
       ) : <p className="bp-none" role="status">{moved && !all ? 'Finding a phone' : 'No phone we can recommend at this price. Move the budget a little.'}</p>}

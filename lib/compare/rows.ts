@@ -75,11 +75,12 @@ export const COMPARE_GROUPS: { title: string; rows: CompareRow[] }[] = [
   },
 ]
 
-/** The one phone that is best in a row, or -1 for a tie or a missing value. */
-export function bestIn(row: CompareRow, phones: ComparedPhone[]): number {
-  if (!row.rank || phones.length < 2) return -1
+/** Every phone that is best in a row. Empty when all are equal or a value is missing. */
+export function bestIn(row: CompareRow, phones: ComparedPhone[]): number[] {
+  if (!row.rank || phones.length < 2) return []
   const values = phones.map(row.rank)
-  if (values.some(v => v == null)) return -1
+  if (values.some(v => v == null)) return []
   const top = row.low ? Math.min(...(values as number[])) : Math.max(...(values as number[]))
-  return values.filter(v => v === top).length === 1 ? values.indexOf(top) : -1
+  const best = values.flatMap((v, i) => (v === top ? [i] : []))
+  return best.length < values.length ? best : []
 }

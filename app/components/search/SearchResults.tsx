@@ -8,6 +8,7 @@ import SearchBox from '@/app/components/shared/SearchBox'
 import { loadCatalog, searchCatalog } from '@/lib/catalog'
 import type { CatalogPhone } from '@/lib/catalogRow'
 import { ROUTES } from '@/lib/config'
+import { findPhones } from '@/lib/finder'
 import { resolveSearchIntent } from '@/lib/searchIntent'
 import { tintsFor } from '@/lib/tints'
 
@@ -19,12 +20,16 @@ export default function SearchResults() {
   const [failed, setFailed] = useState(false)
   useEffect(() => { loadCatalog().then(setAll).catch(() => setFailed(true)) }, [])
 
-  const hits = all ? searchCatalog(all, q, MAX) : []
   const intent = resolveSearchIntent(q)
+  const named = all ? searchCatalog(all, q, MAX) : []
+  // "camera under 500" is not a phone name: show the best phones for it right here.
+  const suggested = all && !named.length && intent?.budget ? findPhones(all, intent.budget, intent.priority ? [intent.priority] : [], 8).phones : []
+  const hits = suggested.length ? suggested : named
   const message = !q ? 'Type a phone or a brand.'
     : failed ? 'Search could not load. Check your connection and reload the page.'
       : !all ? 'Searching'
-        : hits.length ? `${hits.length === MAX ? `The first ${MAX}` : hits.length} phone${hits.length === 1 ? '' : 's'}`
+        : suggested.length ? `${intent?.label}: ${suggested.length} to start with.`
+          : hits.length ? `${hits.length === MAX ? `The first ${MAX}` : hits.length} phone${hits.length === 1 ? '' : 's'}`
           : 'No phone with that name. Check the spelling, or try only the brand or the model.'
 
   return (
@@ -36,7 +41,7 @@ export default function SearchResults() {
       </header>
       {intent && <p><Link href={intent.href} className="v3-btn">{intent.label}</Link></p>}
       {hits.length > 0 && <ul className="pcs">{hits.map(p => <PhoneCard key={p.id} phone={p} color={tintsFor([p.id])[0].tile} />)}</ul>}
-      {all && q && !hits.length && (
+      {all && !hits.length && (
         <ul className="hm-needs">
           <li><Link href={ROUTES.pick}>Phone Finder</Link></li>
           <li><Link href={ROUTES.best}>Best phones</Link></li>

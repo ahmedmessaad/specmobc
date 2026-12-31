@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import BudgetSlider, { budgetText } from '@/app/components/shared/BudgetSlider'
 import { LiveBuyButton } from '@/app/components/shared/BuyButton'
-import CompareButton from '@/app/components/shared/CompareButton'
 import PhotoTile from '@/app/components/shared/PhotoTile'
 import Price from '@/app/components/shared/Price'
 import { analytics } from '@/lib/analytics'
 import { loadCatalog } from '@/lib/catalog'
 import type { CatalogPhone } from '@/lib/catalogRow'
 import { ROUTES } from '@/lib/config'
-import { MAX_PRIORITIES, PRIORITIES, findPhones, priorityOf, strongAndWeak, type FinderResult, type PriorityId } from '@/lib/finder'
+import { MAX_PRIORITIES, PRIORITIES, findPhones, priorityOf, reasonFor, strongAndWeak, type FinderResult, type PriorityId } from '@/lib/finder'
 import { DEFAULT_DIAL_VALUE, clampDial, getPriceTier, isPriceTierId } from '@/lib/priceTiers'
 import { tintsFor } from '@/lib/tints'
 
@@ -89,6 +88,7 @@ export default function FinderClient({ initial }: { initial: FinderResult }) {
                 <h2><Link href={top.path}>{top.display_name}</Link></h2>
                 <p className="fd-num">{top.overall_score != null && <span className="v3-score">{top.overall_score.toFixed(1)}</span>}<Price usd={top.price_usd} /></p>
                 {words?.good && <p>{words.good} {words.bad}</p>}
+                <p className="fd-old"><Link href={ROUTES.value} prefetch={false}>What is your old phone worth?</Link></p>
                 <div className="fd-act"><LiveBuyButton phone={top} location="finder_top" /><Link href={top.path} className="v3-btn is-line">See the phone</Link></div>
               </div>
             </article>
@@ -97,8 +97,11 @@ export default function FinderClient({ initial }: { initial: FinderResult }) {
                 {others.map((p, i) => (
                   <li key={p.id}>
                     <PhotoTile phone={p} color={tints[i + 1].tile} />
-                    <div><h3 className="v3-h3"><Link href={p.path} prefetch={false}>{p.display_name}</Link></h3><p>{p.overall_score != null && <span className="v3-score">{p.overall_score.toFixed(1)}</span>}<Price usd={p.price_usd} /></p></div>
-                    <CompareButton phone={p} className="v3-btn is-line is-small" />
+                    <div>
+                      <h3 className="v3-h3"><Link href={p.path} prefetch={false}>{p.display_name}</Link></h3>
+                      <p>{p.overall_score != null && <span className="v3-score">{p.overall_score.toFixed(1)}</span>}<Price usd={p.price_usd} /></p>
+                      <p className="v3-small">{reasonFor(p, wanted)}</p>
+                    </div>
                   </li>
                 ))}
               </ol>

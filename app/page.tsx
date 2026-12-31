@@ -4,10 +4,10 @@ import BudgetPick from '@/app/components/finder/BudgetPick'
 import GuideCards from '@/app/components/guide/GuideCards'
 import HomeCompare from '@/app/components/home/HomeCompare'
 import JsonLd from '@/app/components/JsonLd'
-import CompareButton from '@/app/components/shared/CompareButton'
 import Page from '@/app/components/shared/Page'
 import PairCards from '@/app/components/shared/PairCards'
 import PhotoTile from '@/app/components/shared/PhotoTile'
+import SearchBox from '@/app/components/shared/SearchBox'
 import Price from '@/app/components/shared/Price'
 import { getCatalog } from '@/lib/catalogServer'
 import { GUIDE_ROUTES, ROUTES } from '@/lib/config'
@@ -18,9 +18,9 @@ import { buildOrganization, buildWebSite } from '@/lib/structuredData'
 import { tintsFor } from '@/lib/tints'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Specmob: Compare Phones and Find the Best One for You',
+  title: 'Specmob: Find the Best Phone for Your Budget and Compare',
   description:
-    'Compare up to three phones side by side, find the best phone for your budget, and see top 10 lists for camera, battery life, gaming and more.',
+    'Find the best phone for your budget, compare up to three side by side, and see top 10 lists for camera, battery life, gaming and more.',
   path: '/',
   image: OG_IMAGES.default,
   imageAlt: 'Specmob: compare phones before you buy',
@@ -32,7 +32,7 @@ const BUDGETS = [300, 500, 700, 1000, 1500]
 const NEEDS = [
   ['Best cameras', 'camera-phones'], ['Longest battery life', 'battery-life-phones'], ['Gaming', 'gaming-phones'], ['Fast charging', 'fast-charging-phones'],
   ['Small phones', 'compact-phones'], ['Light phones', 'lightweight-phones'], ['Folding phones', 'foldable-phones'], ['Water resistant', 'water-resistant-phones'],
-  ['Under $300', 'phones-under-300'], ['Under $500', 'phones-under-500'], ['Under $700', 'phones-under-700'],
+  ['Under $300', 'phones-under-300'], ['Under $500', 'phones-under-500'], ['Under $700', 'phones-under-700'], ['Under $1,000', 'phones-under-1000'],
 ] as const
 
 export default async function HomePage() {
@@ -52,13 +52,22 @@ export default async function HomePage() {
       <JsonLd data={buildWebSite()} />
       <JsonLd data={buildOrganization()} />
 
+      <section className="hm-top">
+        <div className="v3-wrap">
+          <div className="hm-head">
+            <h1 className="v3-h1">Find the best phone for your budget</h1>
+            <SearchBox big placeholder="Search for a phone" />
+          </div>
+          {first && <BudgetPick first={first} />}
+        </div>
+      </section>
+
       <HomeCompare starters={starterPhones(catalog)} />
 
-      {first && (
+      {picks.length > 0 && (
         <section className="v3-sec">
           <div className="v3-wrap">
-            <h2 className="v3-h2">The best phone for your budget</h2>
-            <BudgetPick first={first} />
+            <h2 className="v3-h2">Best phone at each price</h2>
             <ul className="hm-picks">
               {picks.map(({ budget, phone }, i) => (
                 <li key={budget}>
@@ -66,7 +75,6 @@ export default async function HomePage() {
                   <PhotoTile phone={phone} color={tints[i].tile} />
                   <div className="hm-txt"><h3 className="v3-h3"><Link href={phone.path} prefetch={false}>{phone.display_name}</Link></h3><p>{strongAndWeak(phone).good}</p></div>
                   <Price usd={phone.price_usd} />
-                  <CompareButton phone={phone} className="v3-btn is-line is-small" />
                 </li>
               ))}
             </ul>

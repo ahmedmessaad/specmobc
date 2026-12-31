@@ -53,6 +53,9 @@ export default function CompareView({ initial, verdict }: Props) {
     }
   }
 
+  // On a narrow screen the table starts with the differences only.
+  useEffect(() => { if (window.matchMedia('(max-width: 820px)').matches) setOnlyDifferent(true) }, [])
+
   // The empty compare page picks up phones added elsewhere on the site. A comparison page fills the header count.
   useEffect(() => {
     if (!compare.ready || started.current) return
@@ -153,8 +156,8 @@ export default function CompareView({ initial, verdict }: Props) {
                         <th scope="row">{row.label}</th>
                         {cells.map((cell, i) => (
                           <td key={phones[i].phone.id} className={row.big ? 'is-big' : undefined}>
-                            <span style={i === best ? { background: tints[i].tile } : undefined} className={i === best ? 'is-best' : undefined}>
-                              {cell ?? 'Not known'}{i === best && <Check size={20} strokeWidth={2.6} aria-label="Best" />}
+                            <span style={best.includes(i) ? { background: tints[i].tile } : undefined} className={best.includes(i) ? 'is-best' : undefined}>
+                              {cell ?? 'Not known'}{best.includes(i) && <Check size={20} strokeWidth={2.6} aria-label="Best" />}
                             </span>
                           </td>
                         ))}
@@ -169,7 +172,7 @@ export default function CompareView({ initial, verdict }: Props) {
                   <div key={p.phone.id} style={{ background: tints[i].pale }}>
                     <h3 className="v3-h3"><Link href={p.phone.path}>{p.phone.display_name}</Link></h3>
                     <BuyButton phone={p.phone} offers={p.phone.offers?.offers} location="compare_stores" />
-                    <Link href={p.phone.path} className="v3-btn is-line">Full specs</Link>
+                    <Link href={p.phone.path} className="v3-quiet">Full specs</Link>
                   </div>
                 ))}
               </div>

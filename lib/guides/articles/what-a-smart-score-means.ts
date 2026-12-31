@@ -35,7 +35,7 @@ export const smartScoreGuide: Guide = {
     { t: 'h2', id: 'how', text: `How the scores are produced` },
     {
       t: 'p',
-      text: `Specs come from public manufacturer listings and phone databases. A fixed formula turns them into the five scores, and the best-of rankings are ordered from the same specs and scores. No AI model sets a score. Specmob does not run hands-on lab tests, and it does not accept payment for placement. Every brand is scored by the same rules. The [how we score](/methodology) page has the details.`,
+      text: `Specs come from public manufacturer listings and phone databases. An AI model turns them into the five scores by following one fixed written rubric, and the best-of rankings are ordered from those scores. It is not given prices. Specmob does not run hands-on lab tests, and it does not accept payment for placement. Every brand is scored by the same rules. The [how we score](/methodology) page has the details.`,
     },
     {
       t: 'p',
@@ -95,7 +95,7 @@ export const smartScoreGuide: Guide = {
     },
     {
       t: 'p',
-      text: `**Can a score change?** Yes. Scores can change when a specification is corrected, when a new official figure is published, or when we update the formula. If a score looks wrong to you, [tell us](/contact) and include the phone name and what looks off.`,
+      text: `**Can a score change?** Yes. Scores can change when a specification is corrected, when a new official figure is published, or when we update the rubric. If a score looks wrong to you, [tell us](/contact) and include the phone name and what looks off.`,
     },
     {
       t: 'p',

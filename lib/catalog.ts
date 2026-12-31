@@ -1,4 +1,5 @@
 import { unpackCatalog, type CatalogFile, type CatalogPhone } from './catalogRow'
+import { nearest } from './fuzzy'
 import type { FullSpecificationsResponse, PhoneDetail } from './types'
 
 export interface ComparedPhone {
@@ -25,18 +26,45 @@ export function loadCatalog(): Promise<CatalogPhone[]> {
 
 export const loadPhone = (slug: string) => read<ComparedPhone>(`/data/phones/${encodeURIComponent(slug)}.json`)
 
-/** Phones that contain every word of the query, best match first. */
-export function searchCatalog(all: CatalogPhone[], query: string, limit = 6): CatalogPhone[] {
-  const q = query.trim().toLowerCase()
-  const words = q.split(/[^a-z0-9+]+/).filter(Boolean)
+/** Turns the short ways people type a model into its name: "s26u", "17pm", "ip16", "pixel10". */
+export function expandQuery(query: string): string {
+  return query.toLowerCase()
+    .replace(/\bip\s*(?=\d)/g, 'iphone ')
+    .replace(/\b(galaxy|iphone|pixel|redmi|note|poco|oneplus|xiaomi|samsung|moto|nothing|honor|oppo|vivo|realme)(?=[a-z]?\d)/g, '$1 ')
+    .replace(/(\d)\s*(?:u|ultra)\b/g, '$1 ultra')
+    .replace(/(\d)\s*(?:pm|promax)\b/g, '$1 pro max')
+    .replace(/(\d)\s*(?:pxl|proxl)\b/g, '$1 pro xl')
+    .replace(/(\d)\s*pro\b/g, '$1 pro')
+    .replace(/\bpromax\b/g, 'pro max')
+    .trim()
+}
+
+const wordsOf = (text: string) => text.split(/[^a-z0-9+]+/).filter(Boolean)
+
+function match(all: CatalogPhone[], words: string[]): CatalogPhone[] {
   if (!words.length) return []
+  const q = words.join(' ')
+  const squashed = words.join('')
   const hits = all.flatMap((p, i) => {
     const name = p.display_name.toLowerCase()
     const hay = `${p.brand.toLowerCase()} ${name}`
-    if (!words.every(w => hay.includes(w))) return []
+    if (!words.every(w => hay.includes(w)) && !name.replace(/\s+/g, '').includes(squashed)) return []
     const short = p.name.toLowerCase()
-    return [{ p, i, rank: name === q || short === q ? 3 : name.startsWith(q) || short.startsWith(q) ? 2 : 1 }]
+    const rank = name === q || short === q ? 3 : name.startsWith(q) || short.startsWith(q) || name.endsWith(` ${q}`) ? 2 : 1
+    return [{ p, i, rank }]
   })
   hits.sort((a, b) => b.rank - a.rank || a.i - b.i)
-  return hits.slice(0, limit).map(h => h.p)
+  return hits.map(h => h.p)
+}
+
+/** Phones that match the query, best first. Spelling slips are corrected only when nothing matches as typed. */
+export function searchCatalog(all: CatalogPhone[], query: string, limit = 6): CatalogPhone[] {
+  const words = wordsOf(expandQuery(query))
+  let hits = match(all, words)
+  if (!hits.length && words.length) {
+    const known = new Set(all.flatMap(p => wordsOf(`${p.brand} ${p.display_name}`.toLowerCase())))
+    const fixed = words.map(w => (w.length >= 3 && !/\d/.test(w) ? nearest(w, known) ?? w : w))
+    hits = match(all, fixed)
+  }
+  return hits.slice(0, limit)
 }

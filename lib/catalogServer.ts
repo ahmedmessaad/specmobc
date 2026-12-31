@@ -8,7 +8,7 @@ function toCatalog(p: Phone, buyable: boolean): CatalogPhone {
     id: p.id, brand: p.brand, name: p.name, display_name: p.display_name, full_slug: p.full_slug, path: p.path,
     price_usd: p.price_usd, main_image_url: p.main_image_url, overall_score: p.overall_score,
     camera: p.camera_score, speed: p.performance_score, battery: p.battery_score, screen: p.display_score, build: p.build_score ?? null,
-    inches: p.screen_size, grams: p.weight_g, watts: p.fast_charging_w, foldable: !!p.is_foldable, released: p.release_ts ?? 0, buyable,
+    inches: p.screen_size, grams: p.weight_g, watts: p.fast_charging_w, foldable: !!p.is_foldable, released: p.release_ts ?? 0, buyable, newer: p.newer_ids ?? [],
   }
 }
 

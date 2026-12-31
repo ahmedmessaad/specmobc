@@ -6,8 +6,8 @@ const COLUMNS = [
   {
     title: 'Find a phone',
     links: [
-      { label: 'Best phones', href: ROUTES.best },
       { label: 'Phone Finder', href: ROUTES.pick },
+      { label: 'Phone Value', href: ROUTES.value },
       { label: 'Compare', href: ROUTES.compare },
       { label: 'Brands', href: ROUTES.brands },
       { label: 'Guides', href: GUIDE_ROUTES.index },
@@ -20,6 +20,7 @@ const COLUMNS = [
       { label: 'Battery life', href: ROUTES.category('battery-life-phones') },
       { label: 'Gaming phones', href: ROUTES.category('gaming-phones') },
       { label: 'Phones under $500', href: ROUTES.category('phones-under-500') },
+      { label: 'All lists', href: ROUTES.best },
     ],
   },
   {

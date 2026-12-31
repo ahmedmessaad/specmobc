@@ -15,8 +15,8 @@ export const metadata: Metadata = buildMetadata({
 })
 
 const EFFECTIVE_DATE = 'August 1, 2026'
-const LAST_UPDATED = 'December 29, 2026'
-const LAST_UPDATED_ISO = '2026-12-29'
+const LAST_UPDATED = 'January 1, 2027'
+const LAST_UPDATED_ISO = '2027-01-01'
 
 const SECTIONS = [
   { id: 's1', label: '1. Information we collect' },
@@ -62,6 +62,7 @@ export default function PrivacyPage() {
           'Remembering your consent choice, where a consent message is shown (visitors in the European Economic Area, the United Kingdom and Switzerland)',
           'Affiliate link tracking, so retailers can attribute a purchase to Specmob when you click through',
         ]} />
+        <P><strong>Advertising cookies.</strong> We show no ads today. If we add them, we will update this page and ask for your consent where the law requires it before any advertising cookie is set.</P>
         <P>You can disable cookies in your browser at any time; some personalization features (like a saved comparison) simply won&apos;t persist without them.</P>
         <P><strong>Information you provide directly.</strong> If you contact us by email, we receive whatever you choose to include in that message. We use it only to respond to you.</P>
       </section>

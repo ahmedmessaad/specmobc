@@ -101,18 +101,20 @@ export function isCloseCall(topScore: number, secondScore: number, threshold = 0
 }
 
 /**
- * The single winner rule. Highest score wins; a tie goes to the lower price,
- * then to the lower id. It depends only on the set of phones, never on the
+ * The single winner rule. Highest score wins; a tie goes to the newer model, then the
+ * lower price, then the lower id. It depends only on the set of phones, never on the
  * order they were added in. No winner while any phone has no score. The API applies the same rule.
  */
 export function pickWinnerId(phones: Phone[], scoreOf: (p: Phone) => number): number | null {
   if (phones.length < 2 || !phones.every(isScored)) return null
+  const older = (p: Phone) => Number(phones.some(o => p.newer_ids?.includes(o.id)))
   let best: Phone | null = null
   for (const p of phones) {
     if (!best) { best = p; continue }
     const diff = scoreOf(p) - scoreOf(best)
     if (diff > 0) { best = p; continue }
     if (diff < 0) continue
+    if (older(p) !== older(best)) { if (older(p) < older(best)) best = p; continue }
     const price = p.price_usd ? p.price_usd : Infinity
     const bestPrice = best.price_usd ? best.price_usd : Infinity
     if (price < bestPrice || (price === bestPrice && p.id < best.id)) best = p

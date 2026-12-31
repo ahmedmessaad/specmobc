@@ -81,11 +81,23 @@ export function buildMetadata(input: PageMetaInput): Metadata {
   }
 }
 
-export function noindexMetadata(path: string, title: string): Metadata {
+/** Keeps a page out of search, while a shared link still shows its own title and address. */
+export function noindexMetadata(path: string, title: string, description?: string): Metadata {
+  const fullTitle = `${title} | ${SITE_NAME}`
   return {
     title,
+    ...(description && { description: truncate(description, 158) }),
     alternates: { canonical: path },
     robots: { index: false, follow: true },
+    openGraph: {
+      type: 'website',
+      url: `${SITE_URL}${path}`,
+      siteName: SITE_NAME,
+      title: fullTitle,
+      ...(description && { description: truncate(description, 158) }),
+      images: [{ url: `${SITE_URL}${OG_IMAGES.default}`, alt: title }],
+    },
+    twitter: { card: 'summary_large_image', title: fullTitle },
   }
 }
 
