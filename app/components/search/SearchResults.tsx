@@ -39,7 +39,7 @@ export default function SearchResults() {
         <p className="v3-lead" role="status">{message}</p>
         <div className="sr-box"><SearchBox big /></div>
       </header>
-      {intent && <p><Link href={intent.href} className="v3-btn">{intent.label}</Link></p>}
+      {intent && <p className="sr-go"><Link href={intent.href} className="v3-btn">{intent.label}</Link></p>}
       {hits.length > 0 && <ul className="pcs">{hits.map(p => <PhoneCard key={p.id} phone={p} color={tintsFor([p.id])[0].tile} />)}</ul>}
       {all && !hits.length && (
         <ul className="hm-needs">

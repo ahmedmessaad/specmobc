@@ -186,7 +186,7 @@
 .bh .v3-tile { flex: none; width: 76px; height: 88px; padding: 8px; }
 .bh b { display: block; font-size: 21px; line-height: 1.25; letter-spacing: -.01em; color: var(--text-1); }
 .bh a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.bl > li { display: grid; grid-template-columns: 240px minmax(0, 1fr) 230px; grid-template-rows: auto 1fr; gap: 14px 36px; padding: 28px 0; border-top: 1px solid var(--border); }
+.bl > li { display: grid; grid-template-columns: 240px minmax(0, 1fr) 280px; grid-template-rows: auto 1fr; gap: 14px 36px; padding: 28px 0; border-top: 1px solid var(--border); }
 .bl-pic { grid-row: 1 / 3; }
 .bl-pic .v3-tile { height: 250px; padding: 18px; border-radius: 18px; }
 .bl-name { grid-column: 2; }
@@ -217,6 +217,7 @@
 .br p { color: var(--text-2); }
 .br a:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
 .sr-box { max-width: 620px; }
+.sr-go { margin-bottom: 24px; }
 
 /* Phone Value */
 .pv { display: grid; gap: 28px; max-width: 760px; }
@@ -354,7 +355,7 @@
   .hm-go > .v3-btn { min-height: 56px; font-size: 17px; }
   .bp { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 22px 18px; border-radius: 18px; }
   .bp-value, .fd-value { font-size: 42px; }
-  .bp-phone { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: start; min-height: 230px; }
+  .bp-phone { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: start; min-height: 196px; }
   .bp-phone .v3-tile { height: 136px; padding: 10px; border-radius: 14px; }
   .bp-phone h3 { font-size: 21px; }
   .bp-act .v3-btn, .fd-act .v3-btn { min-height: 48px; padding: 0 14px; }
